@@ -37,6 +37,7 @@ jest.mock('@expo/ui/jetpack-compose', () => {
   return {
     Box: () => null,
     Host: Slot,
+    Image: () => null,
     LazyColumn: Slot,
     ListItem,
     Text,
