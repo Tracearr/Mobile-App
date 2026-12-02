@@ -53,6 +53,12 @@ export async function maybeRequestReview() {
   const paired = server !== null && connectionState === 'connected';
   if (!canAskForReview(useReviewPromptStore.getState(), paired, Date.now())) return;
   if (!(await StoreReview.isAvailableAsync())) return;
+  const { lastAskedAt } = useReviewPromptStore.getState();
   useReviewPromptStore.setState({ lastAskedAt: Date.now() });
-  await StoreReview.requestReview();
+  try {
+    await StoreReview.requestReview();
+  } catch {
+    // iOS rejects when there is no foreground window scene, so nothing was shown.
+    useReviewPromptStore.setState({ lastAskedAt });
+  }
 }
