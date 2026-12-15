@@ -41,11 +41,11 @@ importers:
         specifier: ^5.107.1
         version: 5.107.1(@types/react@19.3.0)(react@19.3.0)
       '@tracearr/shared':
-        specifier: 3.3.2
-        version: 3.3.2
+        specifier: 3.3.3
+        version: 3.3.3
       '@tracearr/translations':
-        specifier: 3.3.2
-        version: 3.3.2(@types/react@19.3.0)(react@19.3.0)(typescript@7.0.2)
+        specifier: 3.3.3
+        version: 3.3.3(@types/react@19.3.0)(react@19.3.0)(typescript@7.0.2)
       axios:
         specifier: ^1.21.1
         version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
@@ -1897,11 +1897,11 @@ packages:
       jest:
         optional: true
 
-  '@tracearr/shared@3.3.2':
-    resolution: {integrity: sha512-0fBX469qjv+hxC7VzaZ2iPDJ4yEHtcEoxUIRqEN49eYkxsJOConM0hfEZUm5/5YASzA8+zByRPcjF46PcnlE2g==}
+  '@tracearr/shared@3.3.3':
+    resolution: {integrity: sha512-DUaG04kjjKwdQwWzxdDzljWPtYdMe04ENAfCmS6eQqvRy9FOYvfW7+1JvKSugpNY4ei6IojVhaEPKpkZVrrsbA==}
 
-  '@tracearr/translations@3.3.2':
-    resolution: {integrity: sha512-6WA1z+niV6ONpNLYR3t5MBiFZbUsHpvHUWkl+6B3pJeMCrJ0J3nML6TGIRw5tad6KL+dcbOm0u0f3g1V3ctY2Q==}
+  '@tracearr/translations@3.3.3':
+    resolution: {integrity: sha512-k7RmaFeHPv6xF64v+bgAJSS6lu6EO+aU10rDJGEzcEVX0iycKDnvCvVFtu8gVirDa+gt9nC5Gthe7UGxUGgVuw==}
     peerDependencies:
       react: '>=18.0.0'
 
@@ -7596,11 +7596,11 @@ snapshots:
     optionalDependencies:
       jest: 30.5.2(@types/node@24.19.2)(supports-color@8.1.1)
 
-  '@tracearr/shared@3.3.2':
+  '@tracearr/shared@3.3.3':
     dependencies:
       zod: 4.6.7
 
-  '@tracearr/translations@3.3.2(@types/react@19.3.0)(react@19.3.0)(typescript@7.0.2)':
+  '@tracearr/translations@3.3.3(@types/react@19.3.0)(react@19.3.0)(typescript@7.0.2)':
     dependencies:
       i18next: 27.1.5(typescript@7.0.2)
       react: 19.3.0
