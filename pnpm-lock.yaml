@@ -41,11 +41,11 @@ importers:
         specifier: ^5.107.1
         version: 5.107.1(@types/react@19.3.0)(react@19.3.0)
       '@tracearr/shared':
-        specifier: 3.3.3
-        version: 3.3.3
+        specifier: 3.4.0-beta.1
+        version: 3.4.0-beta.1
       '@tracearr/translations':
-        specifier: 3.3.3
-        version: 3.3.3(@types/react@19.3.0)(react@19.3.0)(typescript@7.0.2)
+        specifier: 3.4.0-beta.1
+        version: 3.4.0-beta.1(@types/react@19.3.0)(react@19.3.0)(typescript@7.0.2)
       axios:
         specifier: ^1.21.1
         version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
@@ -1482,6 +1482,7 @@ packages:
   '@posthog/cli@0.20.0':
     resolution: {integrity: sha512-HX4o9ddrCdFnDDGrNlqmg2kDLs/04u4fAzFTmTFuLDY54rRbWjyHURNqPQsSjQ2gYGdcfr2clxOV5Lm7LdvAvw==}
     engines: {node: '>=14.14', npm: '>=6'}
+    deprecated: 'posthog-cli is retiring. Move to hog: https://posthog.com/docs/cli/migrating'
     hasBin: true
 
   '@posthog/core@1.68.0':
@@ -1897,11 +1898,11 @@ packages:
       jest:
         optional: true
 
-  '@tracearr/shared@3.3.3':
-    resolution: {integrity: sha512-DUaG04kjjKwdQwWzxdDzljWPtYdMe04ENAfCmS6eQqvRy9FOYvfW7+1JvKSugpNY4ei6IojVhaEPKpkZVrrsbA==}
+  '@tracearr/shared@3.4.0-beta.1':
+    resolution: {integrity: sha512-oF1zL4XNuySwGxV1VoKpRtoAwn7/PU9M78xTfajZ8+TxlXzLnTq/4pFbk3FIUIBIb4KcdI+m+4Tpw/qpxSV1Ag==}
 
-  '@tracearr/translations@3.3.3':
-    resolution: {integrity: sha512-k7RmaFeHPv6xF64v+bgAJSS6lu6EO+aU10rDJGEzcEVX0iycKDnvCvVFtu8gVirDa+gt9nC5Gthe7UGxUGgVuw==}
+  '@tracearr/translations@3.4.0-beta.1':
+    resolution: {integrity: sha512-OQSMEXusxDNQ6NlO/858opKH4U8fL3fP/y8tDU/ySmTf02vp+sl90+AGCDT2Gf1sO8fzi4CNbDxuY9KUqIfbYg==}
     peerDependencies:
       react: '>=18.0.0'
 
@@ -7596,11 +7597,11 @@ snapshots:
     optionalDependencies:
       jest: 30.5.2(@types/node@24.19.2)(supports-color@8.1.1)
 
-  '@tracearr/shared@3.3.3':
+  '@tracearr/shared@3.4.0-beta.1':
     dependencies:
       zod: 4.6.7
 
-  '@tracearr/translations@3.3.3(@types/react@19.3.0)(react@19.3.0)(typescript@7.0.2)':
+  '@tracearr/translations@3.4.0-beta.1(@types/react@19.3.0)(react@19.3.0)(typescript@7.0.2)':
     dependencies:
       i18next: 27.1.5(typescript@7.0.2)
       react: 19.3.0
