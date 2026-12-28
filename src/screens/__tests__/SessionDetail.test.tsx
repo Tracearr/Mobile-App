@@ -52,11 +52,11 @@ jest.mock('../../hooks/useOpenInTabs', () => ({
 }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 
-async function renderDetail() {
+async function renderDetail(askToStop = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   await render(
     <QueryClientProvider client={client}>
-      <SessionDetail id="sess-1" mem="m" onBack={() => {}} />
+      <SessionDetail id="sess-1" mem="m" askToStop={askToStop} onBack={() => {}} />
     </QueryClientProvider>
   );
 }
@@ -75,4 +75,16 @@ test('disables stop when the server key cannot stop streams', async () => {
   await renderDetail();
   const stop = await screen.findByLabelText(/cannot stop streams/);
   expect(stop.props.accessibilityState?.disabled).toBe(true);
+});
+
+test('opens on the stop confirmation when asked, unless the stream cannot be stopped', async () => {
+  mockServers = [];
+  await renderDetail(true);
+  expect(await screen.findByText(/^Stop /)).toBeTruthy();
+
+  mockServers = [{ id: 's-1', canStopStreams: false }];
+  await screen.unmount();
+  await renderDetail(true);
+  await screen.findByLabelText(/cannot stop streams/);
+  expect(screen.queryByText(/^Stop /)).toBeNull();
 });

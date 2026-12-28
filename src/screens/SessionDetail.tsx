@@ -50,7 +50,7 @@ import { useResponsive } from '@/hooks/useResponsive';
 import { useScrollMemory } from '@/hooks/useScrollMemory';
 import { useStackRoutes } from '@/hooks/useOpenInTabs';
 import { scrollKey } from '@/lib/detailMemory';
-import type { DetailScreenProps } from './detail-props';
+import type { SessionDetailProps } from './detail-props';
 import { ACCENT_COLOR, colors, spacing, withAlpha } from '@/lib/theme';
 import { cn, serverProfile } from '@/lib/utils';
 import { serverLogo } from '@/lib/serverLogos';
@@ -197,7 +197,13 @@ function InfoRow({
   );
 }
 
-export function SessionDetail({ id, mem, embedded = false, onBack }: DetailScreenProps) {
+export function SessionDetail({
+  id,
+  mem,
+  embedded = false,
+  askToStop = false,
+  onBack,
+}: SessionDetailProps) {
   const scrollProps = useScrollMemory(scrollKey(mem));
   useDateConventions();
   const { t } = useTranslation(['mobile', 'common', 'pages', 'settings']);
@@ -211,7 +217,8 @@ export function SessionDetail({ id, mem, embedded = false, onBack }: DetailScree
   const { horizontalPadding: screenPadding } = useResponsive();
   const horizontalPadding = embedded ? spacing.md : screenPadding;
 
-  const [terminateModalVisible, setTerminateModalVisible] = useState(false);
+  // Null until someone opens or closes it, which is when askToStop stops counting.
+  const [terminateModalVisible, setTerminateModalVisible] = useState<boolean | null>(null);
 
   const handleTerminate = () => {
     haptics.warning();
@@ -587,7 +594,7 @@ export function SessionDetail({ id, mem, embedded = false, onBack }: DetailScree
       </SafeAreaView>
 
       <TerminateSessionDialog
-        visible={terminateModalVisible}
+        visible={terminateModalVisible ?? (askToStop && canTerminate && !isOffline && !stopRefused)}
         onClose={() => setTerminateModalVisible(false)}
         sessionId={id}
         mediaTitle={title.primary}

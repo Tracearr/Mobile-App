@@ -20,6 +20,8 @@ export const ROUTES = {
   // SingleRoutePart will not accept, so these stay cast.
   USER: (id: string) => `/user/${id}` as Href,
   SESSION: (id: string) => `/session/${id}` as Href,
+  // Opens the stream with the stop confirmation already up.
+  STOP_SESSION: (id: string) => `/session/${id}?stop=1` as Href,
   VIOLATION: (id: string) => `/violation/${id}` as Href,
   ALERTS_USER: (id: string) => `/alerts/user/${id}` as Href,
   ALERTS_SESSION: (id: string) => `/alerts/session/${id}` as Href,

@@ -91,7 +91,8 @@ export function publishSignedOut(): void {
   published = null;
 }
 
-function authReady(): Promise<void> {
+/** Resolves once a headless launch has hydrated the paired server and token. */
+export function authReady(): Promise<void> {
   if (!useAuthStateStore.getState().isInitializing) return Promise.resolve();
   return new Promise((resolve) => {
     const unsubscribe = useAuthStateStore.subscribe((state) => {

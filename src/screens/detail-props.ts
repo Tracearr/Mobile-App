@@ -13,6 +13,11 @@ export interface DetailScreenProps {
   onBack: () => void;
 }
 
+export type SessionDetailProps = DetailScreenProps & {
+  /** Open with the stop confirmation up, if the stream can still be stopped. */
+  askToStop?: boolean;
+};
+
 export type UserDetailProps = DetailScreenProps & {
   tab?: string;
   onTabChange?: (tab: UserTab) => void;

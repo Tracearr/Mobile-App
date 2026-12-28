@@ -11,11 +11,21 @@ import Constants from 'expo-constants';
 import { Platform, AppState } from 'react-native';
 import axios from 'axios';
 import type { Href } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { useSocket } from '../providers/SocketProvider';
 import type { ViolationWithDetails } from '@tracearr/shared';
-import { isEncrypted, registerBackgroundNotificationTask } from '../lib/backgroundTasks';
-import { decryptPushPayload, isEncryptionAvailable, ensureDeviceSecret } from '../lib/crypto';
+import { registerBackgroundNotificationTask } from '../lib/backgroundTasks';
+import { isEncryptionAvailable, ensureDeviceSecret } from '../lib/crypto';
+import {
+  ACKNOWLEDGE_ACTION,
+  STOP_STREAM_ACTION,
+  VIOLATION_CATEGORY,
+  acknowledgeFromNotification,
+  registerNotificationActions,
+} from '../lib/notificationActions';
+import { readPushData } from '../lib/pushData';
+import { queryKeys } from '../lib/queryKeys';
 import { api } from '../lib/api';
 import {
   describeApiError,
@@ -93,6 +103,7 @@ export function usePushNotifications() {
   const pushRegistered = useRef(false);
   const handledResponseId = useRef<string | null>(null);
   const openInTabs = useOpenInTabs();
+  const queryClient = useQueryClient();
   const { socket } = useSocket();
 
   // Auth state - needed to know when we can register tokens
@@ -179,6 +190,7 @@ export function usePushNotifications() {
             serverUserId: violation.serverUserId,
           },
           sound: true,
+          categoryIdentifier: VIOLATION_CATEGORY,
         },
         trigger: Platform.OS === 'android' ? { channelId: 'violations' } : null,
       });
@@ -287,28 +299,32 @@ export function usePushNotifications() {
     }
 
     const handleResponse = (response: Notifications.NotificationResponse) => {
-      const responseId = response.notification.request.identifier;
-      if (handledResponseId.current === responseId) return;
-      handledResponseId.current = responseId;
+      const { identifier, content } = response.notification.request;
       Notifications.clearLastNotificationResponse();
 
-      const rawData = response.notification.request.content.data;
+      if (response.actionIdentifier === ACKNOWLEDGE_ACTION) {
+        void acknowledgeFromNotification(identifier, content.data).then(() =>
+          queryClient.invalidateQueries({ queryKey: queryKeys.violations.all() })
+        );
+        // Android answers the button in place; iOS had to open the app for it.
+        if (Platform.OS === 'android') return;
+      }
 
-      void (async () => {
-        let data = rawData;
+      // A stream's stop replaces its start under the same identifier, so the date tells them apart.
+      const responseId = `${identifier}:${response.notification.date}:${response.actionIdentifier}`;
+      if (handledResponseId.current === responseId) return;
+      handledResponseId.current = responseId;
 
-        if (rawData && isEncrypted(rawData) && isEncryptionAvailable()) {
-          try {
-            data = await decryptPushPayload(rawData);
-          } catch {
-            // Use raw data if decryption fails
-          }
-        }
-
-        // Notification taps never mutate the server selection; detail screens
-        // are id-based and don't need it.
-        openInTabs(pushHref(pushDestination(data)));
-      })();
+      // Notification taps never mutate the server selection; detail screens
+      // are id-based and don't need it.
+      void readPushData(content.data).then((data) => {
+        const destination = pushDestination(data);
+        openInTabs(
+          response.actionIdentifier === STOP_STREAM_ACTION && destination.screen === 'session'
+            ? ROUTES.STOP_SESSION(destination.id)
+            : pushHref(destination)
+        );
+      });
     };
 
     const launchResponse = Notifications.getLastNotificationResponse();
@@ -316,7 +332,7 @@ export function usePushNotifications() {
 
     const subscription = Notifications.addNotificationResponseReceivedListener(handleResponse);
     return () => subscription.remove();
-  }, [canNavigate, isInitializing, server, openInTabs]);
+  }, [canNavigate, isInitializing, server, openInTabs, queryClient]);
 
   // Listen for violation events from socket
   useEffect(() => {
@@ -333,6 +349,16 @@ export function usePushNotifications() {
       socket.off('violation:new', handleViolation);
     };
   }, [socket, showViolationNotification]);
+
+  // The system draws the buttons without the app, so a language change registers them again.
+  useEffect(() => {
+    registerNotificationActions({
+      acknowledge: t('common:actions.acknowledge'),
+      stopStream: t('pages:terminateStream.title'),
+    }).catch((error: unknown) => {
+      console.warn('Failed to register notification actions:', error);
+    });
+  }, [t]);
 
   // Ensure Android notification channels exist on mount (idempotent)
   useEffect(() => {

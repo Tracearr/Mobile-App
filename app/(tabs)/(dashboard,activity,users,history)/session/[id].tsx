@@ -4,9 +4,9 @@ import { useRouteMem } from '@/hooks/useScrollMemory';
 import { SessionDetail } from '@/screens/SessionDetail';
 
 export default function SessionDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, stop } = useLocalSearchParams<{ id: string; stop?: string }>();
   const router = useRouter();
   useNoTransitionWhileHidden();
   const mem = useRouteMem();
-  return <SessionDetail id={id} mem={mem} onBack={() => router.back()} />;
+  return <SessionDetail id={id} mem={mem} askToStop={stop === '1'} onBack={() => router.back()} />;
 }

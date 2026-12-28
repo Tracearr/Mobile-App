@@ -6,9 +6,10 @@
 import * as TaskManager from 'expo-task-manager';
 import * as Notifications from 'expo-notifications';
 import * as BackgroundTask from 'expo-background-task';
-import type { EncryptedPushPayload } from '@tracearr/shared';
 import { widgetsSupported } from './nowPlayingPublisher';
-import { refreshNowPlayingWidget } from './nowPlayingSnapshot';
+import { ACKNOWLEDGE_ACTION, acknowledgeFromNotification } from './notificationActions';
+import { authReady, refreshNowPlayingWidget } from './nowPlayingSnapshot';
+import { isEncrypted } from './pushData';
 
 export const BACKGROUND_NOTIFICATION_TASK = 'BACKGROUND_NOTIFICATION_TASK';
 export const WIDGET_REFRESH_TASK = 'WIDGET_REFRESH_TASK';
@@ -24,24 +25,8 @@ const WIDGET_PUSH_TYPES = new Set([
   'data_sync',
 ]);
 
-export function isEncrypted(data: unknown): data is EncryptedPushPayload {
-  return (
-    typeof data === 'object' &&
-    data !== null &&
-    'v' in data &&
-    data.v === 1 &&
-    'iv' in data &&
-    typeof data.iv === 'string' &&
-    'ct' in data &&
-    typeof data.ct === 'string' &&
-    'tag' in data &&
-    typeof data.tag === 'string'
-  );
-}
-
 // Both platforms deliver the Expo `data` object as a JSON string in data.dataString.
-async function pushTypeOf(payload: Notifications.NotificationTaskPayload): Promise<unknown> {
-  if ('actionIdentifier' in payload) return undefined;
+function pushTypeOf(payload: { data?: { dataString?: string } }): unknown {
   const raw = payload.data?.dataString;
   if (typeof raw !== 'string') return undefined;
   const data: unknown = JSON.parse(raw);
@@ -51,15 +36,33 @@ async function pushTypeOf(payload: Notifications.NotificationTaskPayload): Promi
   return typeof data === 'object' && data !== null && 'type' in data ? data.type : undefined;
 }
 
+// Android only: a button pressed on a notification while the app is not in front. The task
+// gets the native response, where a push's data is still the JSON string the listener parses.
+async function handleAction({
+  actionIdentifier,
+  notification,
+}: Notifications.NotificationResponse) {
+  if (actionIdentifier !== ACKNOWLEDGE_ACTION) return;
+  const { identifier, content } = notification.request;
+  const raw = 'dataString' in content ? content.dataString : undefined;
+  const data =
+    typeof raw === 'string' ? (JSON.parse(raw) as Record<string, unknown>) : content.data;
+  await authReady();
+  await acknowledgeFromNotification(identifier, data);
+}
+
 TaskManager.defineTask<Notifications.NotificationTaskPayload>(
   BACKGROUND_NOTIFICATION_TASK,
   async ({ data, error }) => {
-    // The widget is the only consumer of a background push.
-    if (!widgetsSupported || error || !data) {
+    if (error || !data) return Notifications.BackgroundNotificationTaskResult.NoData;
+    if ('actionIdentifier' in data) {
+      await handleAction(data);
       return Notifications.BackgroundNotificationTaskResult.NoData;
     }
+    // The widget is the only consumer of a background push.
+    if (!widgetsSupported) return Notifications.BackgroundNotificationTaskResult.NoData;
     try {
-      const type = await pushTypeOf(data);
+      const type = pushTypeOf(data);
       // The foreground feeds the widget only from the dashboard on all servers,
       // and the server spends the device's window on this push either way.
       if (
