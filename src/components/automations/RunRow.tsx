@@ -1,6 +1,6 @@
 import { View, Pressable } from 'react-native';
 import { useRecyclingState } from '@shopify/flash-list';
-import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import { ChevronDown, ChevronUp } from '@/lib/icons';
 import type { Automation, AutomationRunSummary } from '@tracearr/shared';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { Card } from '@/components/ui/card';

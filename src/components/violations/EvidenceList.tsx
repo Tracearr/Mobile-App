@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { CircleAlert, CircleMinus } from 'lucide-react-native';
+import { CircleAlert, CircleMinus } from '@/lib/icons';
 import {
   CONDITION_FIELD_LABELS,
   OPERATOR_LABELS,

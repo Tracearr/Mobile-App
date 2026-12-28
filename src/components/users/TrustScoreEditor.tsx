@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, Alert } from 'react-native';
 import Slider from '@expo/ui/community/slider';
-import { Minus, Plus } from 'lucide-react-native';
+import { Minus, Plus } from '@/lib/icons';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { useUpdateTrustScore } from '@/hooks';
 import { Text } from '@/components/ui/text';

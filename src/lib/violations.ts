@@ -7,7 +7,7 @@ import {
   Clock,
   AlertTriangle,
   type LucideIcon,
-} from 'lucide-react-native';
+} from '@/lib/icons';
 import { getViolationDescription } from '@tracearr/shared';
 import type { UnitSystem, ViolationWithDetails } from '@tracearr/shared';
 

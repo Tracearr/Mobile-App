@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { UserRound } from 'lucide-react-native';
+import { UserRound } from '@/lib/icons';
 import type { UserRangeStats } from '@tracearr/shared';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { Text } from '@/components/ui/text';

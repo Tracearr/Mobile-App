@@ -4,7 +4,7 @@
  */
 import React, { useState } from 'react';
 import { View, Pressable } from 'react-native';
-import { ArrowRight, Video, AudioLines, Subtitles, Cpu, ChevronDown } from 'lucide-react-native';
+import { ArrowRight, Video, AudioLines, Subtitles, Cpu, ChevronDown } from '@/lib/icons';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';

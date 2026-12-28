@@ -30,7 +30,7 @@ import {
   ChevronLeft,
   ChevronRight,
   type LucideIcon,
-} from 'lucide-react-native';
+} from '@/lib/icons';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { useResponsive } from '@/hooks/useResponsive';
 import { Text } from '@/components/ui/text';

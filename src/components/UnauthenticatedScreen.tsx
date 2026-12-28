@@ -7,7 +7,7 @@ import React from 'react';
 import { View, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Unlink } from 'lucide-react-native';
+import { Unlink } from '@/lib/icons';
 import { useRouter } from 'expo-router';
 import { ErrorCodes } from '@tracearr/shared';
 import { useAuthStateStore } from '../lib/authStateStore';

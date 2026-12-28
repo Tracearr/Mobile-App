@@ -1,5 +1,5 @@
 import { View, Pressable } from 'react-native';
-import { ArrowDownWideNarrow, ArrowUpNarrowWide } from 'lucide-react-native';
+import { ArrowDownWideNarrow, ArrowUpNarrowWide } from '@/lib/icons';
 import type { UserSortField } from '@tracearr/shared';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { SearchField } from '@/components/ui/search-field';

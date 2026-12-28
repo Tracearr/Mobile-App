@@ -29,7 +29,7 @@ import {
   Globe,
   Heart,
   Workflow,
-} from 'lucide-react-native';
+} from '@/lib/icons';
 import * as Application from 'expo-application';
 import * as Updates from 'expo-updates';
 import { useQuery } from '@tanstack/react-query';

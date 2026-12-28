@@ -1,6 +1,6 @@
 import { View, RefreshControl, ActivityIndicator } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
-import { Workflow } from 'lucide-react-native';
+import { Workflow } from '@/lib/icons';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { useAutomations, useRuns } from '@/hooks';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';

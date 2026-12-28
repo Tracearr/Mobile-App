@@ -1,6 +1,6 @@
 import { View } from 'react-native';
-import { AudioLines, Cpu, MonitorPlay, Package, Subtitles, Zap } from 'lucide-react-native';
-import type { LucideIcon } from 'lucide-react-native';
+import { AudioLines, Cpu, MonitorPlay, Package, Subtitles, Zap } from '@/lib/icons';
+import type { LucideIcon } from '@/lib/icons';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { Badge, badgeTextVariants } from '@/components/ui/badge';
 import { Text } from '@/components/ui/text';

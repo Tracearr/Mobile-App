@@ -3,7 +3,7 @@
  * Shows persistent warning banner when disconnected from server
  * with a manual retry button
  */
-import { WifiOff } from 'lucide-react-native';
+import { WifiOff } from '@/lib/icons';
 import { useShallow } from 'zustand/react/shallow';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { Banner } from '@/components/ui/banner';

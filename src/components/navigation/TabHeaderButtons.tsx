@@ -6,7 +6,7 @@
  */
 import { View, Pressable, Platform } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
-import { Server, Bell, Settings } from 'lucide-react-native';
+import { Server, Bell, Settings } from '@/lib/icons';
 import { useUnacknowledgedAlertsCount } from '@/hooks';
 import { Text } from '@/components/ui/text';
 import { colors } from '@/lib/theme';

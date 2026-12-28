@@ -1,5 +1,5 @@
 import { Pressable, TextInput, View } from 'react-native';
-import { Search, X } from 'lucide-react-native';
+import { Search, X } from '@/lib/icons';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { colors } from '@/lib/theme';
 

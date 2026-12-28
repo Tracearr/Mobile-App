@@ -4,7 +4,7 @@
  */
 import { View } from 'react-native';
 import { Canvas, Path } from 'react-native-skia';
-import { Play } from 'lucide-react-native';
+import { Play } from '@/lib/icons';
 import type { ReactNode } from 'react';
 import { formatPercent, useTranslation } from '@tracearr/translations/mobile';
 import { Card } from '@/components/ui/card';

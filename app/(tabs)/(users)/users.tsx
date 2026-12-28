@@ -11,7 +11,7 @@ import { View, RefreshControl, ActivityIndicator } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { useRouter, Stack } from 'expo-router';
-import { Users as UsersIcon, SearchX } from 'lucide-react-native';
+import { Users as UsersIcon, SearchX } from '@/lib/icons';
 import { api } from '@/lib/api';
 import { nextPageOf, pageMetaOf } from '@/lib/listPage';
 import { keyById } from '@/lib/listKeys';

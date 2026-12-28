@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { LucideIcon } from 'lucide-react-native';
+import type { LucideIcon } from '@/lib/icons';
 import { View, type ViewProps } from 'react-native';
 import { Card } from '@/components/ui/card';
 import { SectionHeader } from '@/components/ui/section-header';

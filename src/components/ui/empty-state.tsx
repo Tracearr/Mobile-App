@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { View } from 'react-native';
-import type { LucideIcon } from 'lucide-react-native';
+import type { LucideIcon } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 import { colors } from '@/lib/theme';
 import { Text } from './text';

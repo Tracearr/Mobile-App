@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { CheckCircle, XCircle, SkipForward } from 'lucide-react-native';
+import { CheckCircle, XCircle, SkipForward } from '@/lib/icons';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { Text } from '@/components/ui/text';
 import { useTranslate } from '@/components/automations/useTranslate';

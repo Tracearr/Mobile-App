@@ -1,4 +1,4 @@
-import { UserX } from 'lucide-react-native';
+import { UserX } from '@/lib/icons';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { Badge, badgeTextVariants } from '@/components/ui/badge';
 import { Text } from '@/components/ui/text';

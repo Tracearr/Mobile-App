@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View, Pressable } from 'react-native';
-import { Film, Tv, Sparkles, ListPlus, Check, CircleDashed, Inbox } from 'lucide-react-native';
+import { Film, Tv, Sparkles, ListPlus, Check, CircleDashed, Inbox } from '@/lib/icons';
 import type { MediaRequestStatus, UserRequestEntry, UserRequestsSummary } from '@tracearr/shared';
 import { formatPercent, useTranslation } from '@tracearr/translations/mobile';
 import { useUserRequests } from '@/hooks';

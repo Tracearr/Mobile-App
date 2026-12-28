@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, Pressable, ActivityIndicator } from 'react-native';
 import { Image } from 'expo-image';
-import { Play, Clock, Tv, Globe, Film, Music } from 'lucide-react-native';
+import { Play, Clock, Tv, Globe, Film, Music } from '@/lib/icons';
 import type { ProfileFilterOption, Session } from '@tracearr/shared';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { api, type UserDetailScope } from '@/lib/api';

@@ -17,7 +17,7 @@ import { FlashList } from '@shopify/flash-list';
 import { useInfiniteQuery, useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { Stack, useRouter, useFocusEffect } from 'expo-router';
 import * as Notifications from 'expo-notifications';
-import { Check, CheckCheck, Filter, ChevronRight, Workflow } from 'lucide-react-native';
+import { Check, CheckCheck, Filter, ChevronRight, Workflow } from '@/lib/icons';
 import { api } from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
 import { haptics } from '@/lib/haptics';

@@ -4,7 +4,7 @@
  * same slot, size and pulse, in the destructive color web's banner uses.
  */
 import { useState } from 'react';
-import { TriangleAlert } from 'lucide-react-native';
+import { TriangleAlert } from '@/lib/icons';
 import { useShallow } from 'zustand/react/shallow';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { Banner } from '@/components/ui/banner';

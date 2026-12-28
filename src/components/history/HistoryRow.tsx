@@ -5,7 +5,7 @@
 import React from 'react';
 import { View, Pressable } from 'react-native';
 import { Image } from 'expo-image';
-import { Film, Tv, Music, Radio, ChevronRight } from 'lucide-react-native';
+import { Film, Tv, Music, Radio, ChevronRight } from '@/lib/icons';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { Text } from '@/components/ui/text';
 import { QualityBadge } from '@/components/sessions/QualityBadge';

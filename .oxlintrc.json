@@ -15,7 +15,20 @@
 
     "react/react-in-jsx-scope": "off",
 
-    "typescript/no-unsafe-type-assertion": "warn"
+    "typescript/no-unsafe-type-assertion": "warn",
+
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "lucide-react-native",
+            "message": "Add the icon to src/lib/icons.ts and import it from there.",
+            "allowTypeImports": true
+          }
+        ]
+      }
+    ]
   },
   "overrides": [
     {

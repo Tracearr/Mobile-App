@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { CircleAlert } from 'lucide-react-native';
+import { CircleAlert } from '@/lib/icons';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { EmptyState } from './empty-state';
 

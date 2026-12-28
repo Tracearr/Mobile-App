@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Workflow } from 'lucide-react-native';
+import { Workflow } from '@/lib/icons';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { SERVER_2_2, useServerVersion } from '@/hooks';
 import { AutomationsList } from '@/components/automations/AutomationsList';

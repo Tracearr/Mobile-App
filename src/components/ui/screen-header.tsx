@@ -1,6 +1,6 @@
 import { PixelRatio, Platform, Pressable } from 'react-native';
 import { Stack, useCanGoBack, useNavigation, type NativeStackNavigationOptions } from 'expo-router';
-import { ArrowLeft } from 'lucide-react-native';
+import { ArrowLeft } from '@/lib/icons';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { colors } from '@/lib/theme';
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { View, useWindowDimensions } from 'react-native';
-import type { LucideIcon } from 'lucide-react-native';
+import type { LucideIcon } from '@/lib/icons';
 import { colors } from '@/lib/theme';
 import { splitListWidth } from '@/lib/splitLayout';
 import { EmptyState } from './empty-state';

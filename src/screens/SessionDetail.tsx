@@ -30,7 +30,7 @@ import {
   ChevronRight,
   X,
   Clapperboard,
-} from 'lucide-react-native';
+} from '@/lib/icons';
 import { api } from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
 import { haptics } from '@/lib/haptics';

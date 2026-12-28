@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, RefreshControl, ActivityIndicator, ScrollView } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
-import { Activity } from 'lucide-react-native';
+import { Activity } from '@/lib/icons';
 import { RUN_OUTCOMES, type RunOutcome } from '@tracearr/shared';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { useAutomations, useRunCounts, useRuns } from '@/hooks';

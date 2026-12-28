@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View, Pressable } from 'react-native';
-import { MapPin, Smartphone, type LucideIcon } from 'lucide-react-native';
+import { MapPin, Smartphone, type LucideIcon } from '@/lib/icons';
 import type { UserLocation, UserDevice } from '@tracearr/shared';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { Text } from '@/components/ui/text';

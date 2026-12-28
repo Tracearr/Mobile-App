@@ -31,7 +31,7 @@ import {
   Tv,
   X,
   type LucideIcon,
-} from 'lucide-react-native';
+} from '@/lib/icons';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';

@@ -8,7 +8,7 @@
 import React, { Component, useState, type ReactNode } from 'react';
 import { View, Platform } from 'react-native';
 import { AppleMaps, GoogleMaps } from 'expo-maps';
-import { Map as MapIcon } from 'lucide-react-native';
+import { Map as MapIcon } from '@/lib/icons';
 import type { ActiveSession } from '@tracearr/shared';
 import { ACCENT_COLOR, colors } from '@/lib/theme';
 import { appleZoom, fitCamera, googleZoom } from '@/lib/mapCamera';

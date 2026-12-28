@@ -5,7 +5,7 @@
 import { View, Pressable, Linking, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowUpCircle } from 'lucide-react-native';
+import { ArrowUpCircle } from '@/lib/icons';
 import { useAuthStateStore } from '../lib/authStateStore';
 import { colors } from '../lib/theme';
 import { instanceHost } from '../lib/utils';

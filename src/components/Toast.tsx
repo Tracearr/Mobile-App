@@ -5,7 +5,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Animated } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Check, AlertCircle, Info } from 'lucide-react-native';
+import { Check, AlertCircle, Info } from '@/lib/icons';
 import { Text } from '@/components/ui/text';
 import { useAnnouncement } from '@/hooks/useAnnouncement';
 import { useFloatingBottom } from '@/hooks/useFloatingBottom';

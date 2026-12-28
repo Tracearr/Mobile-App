@@ -37,7 +37,7 @@ import {
   Globe,
   Clock,
   type LucideIcon,
-} from 'lucide-react-native';
+} from '@/lib/icons';
 import { Text } from '@/components/ui/text';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';

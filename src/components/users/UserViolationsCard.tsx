@@ -1,7 +1,7 @@
 import { View, Alert } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Check } from 'lucide-react-native';
+import { AlertTriangle, Check } from '@/lib/icons';
 import { ALL_SERVERS, type ViolationSummary, type ViolationWithDetails } from '@tracearr/shared';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { api } from '@/lib/api';

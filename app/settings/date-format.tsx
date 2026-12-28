@@ -5,7 +5,7 @@
  */
 import { View, Pressable, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Check } from 'lucide-react-native';
+import { Check } from '@/lib/icons';
 import { getCurrentLanguage, useTranslation } from '@tracearr/translations/mobile';
 import { Text } from '@/components/ui/text';
 import { Card } from '@/components/ui/card';

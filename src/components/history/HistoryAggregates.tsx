@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { View } from 'react-native';
-import { Play, Clock, Users, Film, type LucideIcon } from 'lucide-react-native';
+import { Play, Clock, Users, Film, type LucideIcon } from '@/lib/icons';
 import { formatNumber, useTranslation } from '@tracearr/translations/mobile';
 import { Text } from '@/components/ui/text';
 import { Card } from '@/components/ui/card';

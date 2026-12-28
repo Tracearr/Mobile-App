@@ -1,6 +1,6 @@
 import { View, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { LucideIcon } from 'lucide-react-native';
+import type { LucideIcon } from '@/lib/icons';
 import { useAnnouncement } from '@/hooks/useAnnouncement';
 import { useFloatingBottom } from '@/hooks/useFloatingBottom';
 import { colors, spacing, withAlpha } from '@/lib/theme';

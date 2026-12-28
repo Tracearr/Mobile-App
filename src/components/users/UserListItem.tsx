@@ -1,5 +1,5 @@
 import { View, Pressable } from 'react-native';
-import { Crown } from 'lucide-react-native';
+import { Crown } from '@/lib/icons';
 import type { ServerUserWithIdentity } from '@tracearr/shared';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { Text } from '@/components/ui/text';

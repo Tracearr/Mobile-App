@@ -1,5 +1,5 @@
 import { View, Pressable, ActivityIndicator } from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRight } from '@/lib/icons';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { LG_HIT_SLOP } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';

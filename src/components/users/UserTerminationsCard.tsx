@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { XCircle, Check, User, Bot } from 'lucide-react-native';
+import { XCircle, Check, User, Bot } from '@/lib/icons';
 import type { TerminationLogWithDetails } from '@tracearr/shared';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { api, type UserDetailScope } from '@/lib/api';

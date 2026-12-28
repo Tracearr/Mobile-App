@@ -3,7 +3,7 @@
  */
 import { Stack, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AlertCircle } from 'lucide-react-native';
+import { AlertCircle } from '@/lib/icons';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ROUTES } from '@/lib/routes';
 import { colors } from '@/lib/theme';

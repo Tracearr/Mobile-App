@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Crown, Pencil } from 'lucide-react-native';
+import { Crown, Pencil } from '@/lib/icons';
 import { useTranslation } from '@tracearr/translations/mobile';
 import type { ServerUserFullDetail } from '@tracearr/shared';
 import { Text } from '@/components/ui/text';
