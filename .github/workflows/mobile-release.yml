@@ -121,6 +121,9 @@ jobs:
           # No app-specific password on purpose: with it set, eas-cli ignores the ASC
           # API key stored on EAS and fastlane cannot log in after the upload.
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          # The ASC key stored on EAS has no team attached. Without it here, EAS cannot renew
+          # an expired provisioning profile and the iOS build never starts.
+          EXPO_APPLE_TEAM_ID: 6DA3FJF5G5
 
       # The action also publishes an update on the new runtime, which every
       # install of this release downloads at first launch. The embedded bundle
