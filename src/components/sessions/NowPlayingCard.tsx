@@ -50,6 +50,8 @@ const TERMINATE_BUTTON_SIZE = 24;
 
 interface NowPlayingCardProps {
   session: ActiveSession;
+  /** False while another tab or screen covers the card, which stops its clock. */
+  isVisible?: boolean;
   onPress?: (session: ActiveSession) => void;
   isMultiServer?: boolean;
   serverColor?: string | null;
@@ -123,8 +125,61 @@ function getLocationString(session: ActiveSession): string | null {
   return null;
 }
 
+/** Progress bar with time labels - like web. Apart from the card, so a second passing redraws only this. */
+function PlaybackProgress({ session, isVisible }: { session: ActiveSession; isVisible: boolean }) {
+  const { t } = useTranslation(['common']);
+  // Use estimated progress for smooth updates between SSE/poll events
+  const { estimatedProgressMs, progressPercent } = useEstimatedProgress(session, isVisible);
+  const isLive = session.mediaType === 'live';
+  const bufferedPercent = getBufferedPercent(session);
+
+  return (
+    <View className="px-2.5 pb-2">
+      <View className="bg-surface h-1 overflow-hidden rounded-full">
+        {bufferedPercent != null && bufferedPercent > progressPercent && (
+          <View
+            className="absolute inset-y-0 left-0"
+            style={{
+              width: `${bufferedPercent}%`,
+              backgroundColor: ACCENT_COLOR,
+              opacity: 0.4,
+            }}
+          />
+        )}
+        <View
+          className="rounded-full"
+          style={{
+            height: '100%',
+            width: `${isLive ? 100 : progressPercent}%`,
+            backgroundColor: ACCENT_COLOR,
+          }}
+        />
+      </View>
+      <View className="mt-0.5 flex-row justify-between">
+        <Text className="text-muted-foreground text-[10px]">
+          {isLive
+            ? t('common:media.liveTV')
+            : formatDuration(estimatedProgressMs, { style: 'clock' })}
+        </Text>
+        {session.state === 'paused' || session.buffering ? (
+          <Text className="text-warning text-[10px] font-medium">
+            {t(session.buffering ? 'common:playback.buffering' : 'common:playback.paused')}
+          </Text>
+        ) : isLive ? null : (
+          <Text className="text-muted-foreground text-[10px]">
+            {session.totalDurationMs && estimatedProgressMs
+              ? `-${formatDuration(session.totalDurationMs - estimatedProgressMs, { style: 'clock' })}`
+              : formatDuration(session.totalDurationMs, { style: 'clock' })}
+          </Text>
+        )}
+      </View>
+    </View>
+  );
+}
+
 export function NowPlayingCard({
   session,
+  isVisible = true,
   onPress,
   isMultiServer,
   serverColor,
@@ -143,9 +198,6 @@ export function NowPlayingCard({
   const stopRefused =
     servers.find((server) => server.id === session.serverId)?.canStopStreams === false;
 
-  // Use estimated progress for smooth updates between SSE/poll events
-  const { estimatedProgressMs, progressPercent } = useEstimatedProgress(session);
-
   // Responsive sizing
   const posterWidth = select({ compact: 50, medium: 65 });
   const posterHeight = select({ compact: 70, medium: 95 });
@@ -159,8 +211,6 @@ export function NowPlayingCard({
   });
 
   const isPaused = session.state === 'paused';
-  const isLive = session.mediaType === 'live';
-  const bufferedPercent = getBufferedPercent(session);
   const displayName =
     session.user?.identityName ?? session.user?.username ?? t('common:labels.unknown');
   const userThumbUrl = session.user?.thumbUrl || null;
@@ -303,47 +353,7 @@ export function NowPlayingCard({
           </View>
         </View>
 
-        {/* Progress bar with time labels - like web */}
-        <View className="px-2.5 pb-2">
-          <View className="bg-surface h-1 overflow-hidden rounded-full">
-            {bufferedPercent != null && bufferedPercent > progressPercent && (
-              <View
-                className="absolute inset-y-0 left-0"
-                style={{
-                  width: `${bufferedPercent}%`,
-                  backgroundColor: ACCENT_COLOR,
-                  opacity: 0.4,
-                }}
-              />
-            )}
-            <View
-              className="rounded-full"
-              style={{
-                height: '100%',
-                width: `${isLive ? 100 : progressPercent}%`,
-                backgroundColor: ACCENT_COLOR,
-              }}
-            />
-          </View>
-          <View className="mt-0.5 flex-row justify-between">
-            <Text className="text-muted-foreground text-[10px]">
-              {isLive
-                ? t('common:media.liveTV')
-                : formatDuration(estimatedProgressMs, { style: 'clock' })}
-            </Text>
-            {isPaused || session.buffering ? (
-              <Text className="text-warning text-[10px] font-medium">
-                {t(session.buffering ? 'common:playback.buffering' : 'common:playback.paused')}
-              </Text>
-            ) : isLive ? null : (
-              <Text className="text-muted-foreground text-[10px]">
-                {session.totalDurationMs && estimatedProgressMs
-                  ? `-${formatDuration(session.totalDurationMs - estimatedProgressMs, { style: 'clock' })}`
-                  : formatDuration(session.totalDurationMs, { style: 'clock' })}
-              </Text>
-            )}
-          </View>
-        </View>
+        <PlaybackProgress session={session} isVisible={isVisible} />
       </Pressable>
 
       {isMultiServer && <ServerEdge color={serverColor} />}

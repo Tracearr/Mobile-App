@@ -156,6 +156,7 @@ export default function DashboardScreen() {
   const queryClient = useQueryClient();
   const { servers, selectedServers, isMultiServer, scope, serverColor } = useMediaServer();
   const { isTablet, select, horizontalPadding } = useResponsive();
+  const isFocused = useIsFocused();
   const [contentWidth, setContentWidth] = useState(0);
   const nowPlayingColumns = cardColumns(contentWidth);
 
@@ -173,6 +174,7 @@ export default function DashboardScreen() {
     queryFn: ({ signal }) => api.stats.dashboard(scope, signal),
     staleTime: 1000 * 30,
     refetchInterval: 1000 * 60,
+    subscribed: isFocused,
   });
 
   const {
@@ -184,6 +186,7 @@ export default function DashboardScreen() {
     queryFn: ({ signal }) => api.sessions.active(scope, signal),
     staleTime: 1000 * 5,
     refetchInterval: 1000 * 30,
+    subscribed: isFocused,
   });
 
   const sortedSessions = useMemo(() => {
@@ -204,7 +207,6 @@ export default function DashboardScreen() {
         .sort((a, b) => (serverOrderMap.get(a.id) ?? 0) - (serverOrderMap.get(b.id) ?? 0)),
     [selectedServers, serverOrderMap]
   );
-  const isFocused = useIsFocused();
   const liveStats = useServerLiveStats(resourceServers, isFocused);
   // Plex always has a stats source, so its card always shows. Any other card shows once its
   // source (SSE plugin, tofa or Silo metrics) has reported, and stays with "no data" when it goes
@@ -397,6 +399,7 @@ export default function DashboardScreen() {
                     >
                       <NowPlayingCard
                         session={session}
+                        isVisible={isFocused}
                         onPress={() => router.push(ROUTES.SESSION(session.id))}
                         isMultiServer={isMultiServer}
                         serverColor={serverColor(session.server.id)}
