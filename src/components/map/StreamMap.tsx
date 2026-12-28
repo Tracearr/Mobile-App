@@ -3,19 +3,21 @@
  * expo-maps (alpha): Apple Maps on iOS, Google Maps on Android, both
  * forced to their native dark styles. Platform prop shapes differ, so
  * each platform gets its own correctly-typed view instead of one
- * conditional-spread component. Google markers have no tint support;
- * server colors show on iOS only until expo-maps grows an equivalent.
+ * conditional-spread component.
  */
-import React, { Component, type ReactNode } from 'react';
+import React, { Component, useState, type ReactNode } from 'react';
 import { View, Platform } from 'react-native';
 import { AppleMaps, GoogleMaps } from 'expo-maps';
 import { Map as MapIcon } from 'lucide-react-native';
-import type { ActiveSession, NonMainProfile } from '@tracearr/shared';
+import type { ActiveSession } from '@tracearr/shared';
 import { ACCENT_COLOR, colors } from '@/lib/theme';
+import { appleZoom, fitCamera, googleZoom } from '@/lib/mapCamera';
+import { getMediaDisplay } from '@/lib/mediaDisplay';
 import { countryName } from '@/lib/regionNames';
 import { Text } from '@/components/ui/text';
 import { useProfileLabels } from '@/hooks/useProfileLabels';
 import { useTranslation } from '@tracearr/translations/mobile';
+import { useStreamDots } from './streamDots';
 
 class MapErrorBoundary extends Component<
   { children: ReactNode; height: number; fallbackText: string },
@@ -69,67 +71,65 @@ function hasLocation(session: ActiveSession): session is SessionWithLocation {
   return session.geoLat != null && session.geoLon != null;
 }
 
-interface MarkerData {
-  id: string;
+interface Place {
+  key: string;
   latitude: number;
   longitude: number;
+  color: string;
+  streams: number;
   title: string;
   snippet: string;
-  color: string;
 }
 
-function buildMarkers(
+const MAX_NAMES = 2;
+
+/** Streams at one spot share a dot, so their names do not print over each other. */
+function groupByPlace(
   sessions: SessionWithLocation[],
-  profileLabel: (profile: NonMainProfile) => string,
+  personLabel: (session: SessionWithLocation) => string,
   serverColor?: (serverId: string) => string | null
-): MarkerData[] {
-  return sessions.map((session) => {
-    const username = session.user?.username ?? 'Unknown';
-    const displayName = session.user?.identityName ?? username;
-    const location = [session.geoCity, session.geoCountry && countryName(session.geoCountry)]
+): Place[] {
+  const groups = new Map<string, SessionWithLocation[]>();
+  for (const session of sessions) {
+    const key = `${session.geoLat.toFixed(2)},${session.geoLon.toFixed(2)},${session.server.id}`;
+    const group = groups.get(key);
+    if (group) group.push(session);
+    else groups.set(key, [session]);
+  }
+
+  return [...groups].flatMap(([key, group]) => {
+    const [first] = group;
+    if (!first) return [];
+    const people = [...new Set(group.map(personLabel))];
+    const more = people.length - MAX_NAMES;
+    const location = [first.geoCity, first.geoCountry && countryName(first.geoCountry)]
       .filter(Boolean)
       .join(', ');
-    const mediaTitle = session.mediaTitle || '';
-    const truncatedTitle =
-      mediaTitle.length > 40 ? mediaTitle.substring(0, 37) + '...' : mediaTitle;
-
     return {
-      id: session.sessionKey || session.id,
-      latitude: session.geoLat,
-      longitude: session.geoLon,
-      title: session.nonMainProfile
-        ? `${displayName} · ${profileLabel(session.nonMainProfile)}`
-        : displayName,
-      snippet: [truncatedTitle, location].filter(Boolean).join('\n'),
-      color: serverColor?.(session.server.id) ?? ACCENT_COLOR,
+      key,
+      latitude: first.geoLat,
+      longitude: first.geoLon,
+      color: serverColor?.(first.server.id) ?? ACCENT_COLOR,
+      streams: group.length,
+      title: people.slice(0, MAX_NAMES).join(', ') + (more > 0 ? ` +${more}` : ''),
+      snippet: [...group.map((s) => getMediaDisplay(s).title), location].filter(Boolean).join('\n'),
     };
   });
 }
 
-function calculateZoom(sessions: SessionWithLocation[]): number {
-  if (sessions.length === 1) return 10;
-
-  const lats = sessions.map((s) => s.geoLat);
-  const lons = sessions.map((s) => s.geoLon);
-  const latSpread = Math.max(...lats) - Math.min(...lats);
-  const lonSpread = Math.max(...lons) - Math.min(...lons);
-  const maxSpread = Math.max(latSpread, lonSpread);
-
-  if (maxSpread > 100) return 2;
-  if (maxSpread > 50) return 3;
-  if (maxSpread > 20) return 4;
-  if (maxSpread > 10) return 5;
-  if (maxSpread > 5) return 6;
-  if (maxSpread > 1) return 8;
-  return 10;
-}
-
 export function StreamMap({ sessions, height = 300, serverColor }: StreamMapProps) {
-  const { t } = useTranslation(['mobile']);
+  const { t } = useTranslation(['mobile', 'common']);
   const { profileLabel } = useProfileLabels();
-  const sessionsWithLocation = sessions.filter(hasLocation);
+  const [width, setWidth] = useState(0);
 
-  if (sessionsWithLocation.length === 0) {
+  const personLabel = (session: ActiveSession) => {
+    const name = session.user?.identityName ?? session.user?.username ?? t('common:labels.unknown');
+    return session.nonMainProfile ? `${name} · ${profileLabel(session.nonMainProfile)}` : name;
+  };
+  const places = groupByPlace(sessions.filter(hasLocation), personLabel, serverColor);
+  const dots = useStreamDots(places.map((place) => place.color));
+
+  if (places.length === 0) {
     return (
       <View
         className="bg-card items-center justify-center overflow-hidden rounded-xl"
@@ -140,32 +140,41 @@ export function StreamMap({ sessions, height = 300, serverColor }: StreamMapProp
     );
   }
 
-  const markers = buildMarkers(sessionsWithLocation, profileLabel, serverColor);
-  const avgLat =
-    sessionsWithLocation.reduce((sum, s) => sum + s.geoLat, 0) / sessionsWithLocation.length;
-  const avgLon =
-    sessionsWithLocation.reduce((sum, s) => sum + s.geoLon, 0) / sessionsWithLocation.length;
-
-  const cameraPosition = {
-    coordinates: { latitude: avgLat, longitude: avgLon },
-    zoom: calculateZoom(sessionsWithLocation),
-  };
+  const camera = fitCamera(
+    places.map((place) => ({
+      lat: place.latitude,
+      lon: place.longitude,
+      weight: place.streams,
+    })),
+    { width, height }
+  );
+  const coordinates = { latitude: camera.latitude, longitude: camera.longitude };
+  const markers = places.map((place) => ({
+    id: place.key,
+    coordinates: { latitude: place.latitude, longitude: place.longitude },
+    title: place.title,
+    icon: dots?.get(place.color),
+    anchor: { x: 0.5, y: 0.5 },
+  }));
 
   return (
     <MapErrorBoundary height={height} fallbackText={t('mobile:map.unavailable')}>
-      <View className="bg-card overflow-hidden rounded-xl" style={{ height }}>
-        {Platform.OS === 'ios' ? (
+      <View
+        accessible
+        accessibilityLabel={places.map((place) => `${place.title}, ${place.snippet}`).join('. ')}
+        className="bg-card overflow-hidden rounded-xl"
+        style={{ height }}
+        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+      >
+        {width === 0 || !dots ? null : Platform.OS === 'ios' ? (
           <AppleMaps.View
             style={{ flex: 1 }}
-            cameraPosition={cameraPosition}
+            cameraPosition={{
+              coordinates,
+              zoom: appleZoom(camera.world, camera.latitude, { width, height }),
+            }}
             colorScheme={AppleMaps.MapColorScheme.DARK}
-            markers={markers.map((m) => ({
-              id: m.id,
-              coordinates: { latitude: m.latitude, longitude: m.longitude },
-              title: m.title,
-              systemImage: 'play.circle.fill',
-              tintColor: m.color,
-            }))}
+            annotations={markers}
             properties={{
               pointsOfInterest: { including: [] },
             }}
@@ -179,14 +188,9 @@ export function StreamMap({ sessions, height = 300, serverColor }: StreamMapProp
         ) : (
           <GoogleMaps.View
             style={{ flex: 1 }}
-            cameraPosition={cameraPosition}
+            cameraPosition={{ coordinates, zoom: googleZoom(camera.world) }}
             colorScheme={GoogleMaps.MapColorScheme.DARK}
-            markers={markers.map((m) => ({
-              id: m.id,
-              coordinates: { latitude: m.latitude, longitude: m.longitude },
-              title: m.title,
-              snippet: m.snippet,
-            }))}
+            markers={markers.map((marker, i) => ({ ...marker, snippet: places[i]?.snippet }))}
             uiSettings={{
               compassEnabled: false,
               scaleBarEnabled: false,
@@ -198,6 +202,19 @@ export function StreamMap({ sessions, height = 300, serverColor }: StreamMapProp
             }}
           />
         )}
+        {width > 0 && camera.outside > 0 ? (
+          <View
+            pointerEvents="none"
+            className="bg-card/90 border-border absolute top-2 right-2 rounded-full border px-2.5 py-1"
+          >
+            <Text className="text-xs font-medium">
+              {t('mobile:map.outside', {
+                count: camera.outside,
+                defaultValue: '{{count}} more off the map',
+              })}
+            </Text>
+          </View>
+        ) : null}
       </View>
     </MapErrorBoundary>
   );
