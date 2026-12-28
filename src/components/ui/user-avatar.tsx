@@ -85,7 +85,10 @@ export function UserAvatar({ thumbUrl, serverId, name, size = 40 }: UserAvatarPr
       style={{ width: size, height: size, borderRadius }}
       className="bg-primary items-center justify-center"
     >
-      <Text style={{ fontSize }} className="text-foreground font-semibold">
+      <Text
+        style={{ fontSize, lineHeight: fontSize * 1.2 }}
+        className="text-foreground font-semibold"
+      >
         {initials}
       </Text>
     </View>
