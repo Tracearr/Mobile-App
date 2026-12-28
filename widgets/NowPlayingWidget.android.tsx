@@ -11,10 +11,10 @@ import {
 import {
   background,
   cornerRadius,
-  createModifier,
   fillMaxSize,
   fillMaxWidth,
   height,
+  openURL,
   padding,
   paddingAll,
   size,
@@ -31,12 +31,11 @@ import {
 
 // Everything the layout uses is declared inside it or arrives in props: only the
 // function body ships to the widget runtime, so the palette repeats src/lib/theme.ts.
-// Glance has no timeline, no widget size and no opacity here, so the layout checks
-// the clock when it renders, a stale snapshot is dimmed by colour alone, one layout
-// serves every size, and the card gradient is a drawable from
-// plugins/withWidgetDrawables.js. widgetURL and weight reach Glance through
-// patches/expo-widgets@58.0.6.patch; rounded corners need Android 12, and older
-// versions draw the tiles square.
+// Glance has no timeline and no opacity here, so the layout checks the clock when it
+// renders, a stale snapshot is dimmed by colour alone, and the card gradient is a
+// drawable from plugins/withWidgetDrawables.js. weight reaches Glance through the
+// expo-widgets patch; rounded corners need Android 12, and older versions draw the
+// tiles square.
 const NowPlayingWidget = (props: NowPlayingWidgetProps, environment: WidgetEnvironment) => {
   'widget';
   const dark = environment.colorScheme !== 'light';
@@ -56,12 +55,14 @@ const NowPlayingWidget = (props: NowPlayingWidgetProps, environment: WidgetEnvir
     props.asOfMs > 0 ? (now >= props.datedAtMs ? props.asOfDatedLabel : props.asOfLabel) : '';
   const join = (parts: string[]) => parts.filter(Boolean).join(' · ');
   const empty = props.streamCount === 0;
+  // Everything above the list is about 190dp tall, so a widget two cells high would have no
+  // room left for a stream. Without the stat strip it does.
+  const short = (environment.widgetSize?.height ?? Infinity) < 240;
 
   const icon = (name: string, side: number, tint: string) => (
     <Image source={{ uri: `widget_icon_${name}` }} tint={tint} modifiers={[size(side, side)]} />
   );
   const tile = (radius: number) => [background(tileFill), cornerRadius(radius)];
-  const link = (url: string) => createModifier('widgetURL', { url });
 
   const header = (
     <Box modifiers={[fillMaxWidth()]}>
@@ -81,7 +82,7 @@ const NowPlayingWidget = (props: NowPlayingWidgetProps, environment: WidgetEnvir
   );
 
   const card = (...content: ReactNode[]) => (
-    <Box modifiers={[fillMaxSize(), background(surface), link(props.url)]}>
+    <Box modifiers={[fillMaxSize(), background(surface), openURL(props.url)]}>
       {dark ? (
         <Image
           source={{ uri: 'widget_card_dark' }}
@@ -131,7 +132,7 @@ const NowPlayingWidget = (props: NowPlayingWidgetProps, environment: WidgetEnvir
     return Math.min((row.progressMs + elapsed) / row.durationMs, 1);
   };
   const rowView = (row: NowPlayingRow) => (
-    <Column key={row.id} modifiers={[fillMaxWidth(), padding(0, 0, 0, 8), link(row.url)]}>
+    <Column key={row.id} modifiers={[fillMaxWidth(), padding(0, 0, 0, 8), openURL(row.url)]}>
       <Row verticalAlignment="center">
         <Box contentAlignment="center" modifiers={[size(32, 32), ...tile(7)]}>
           {icon(row.paused ? 'pause' : 'play', 14, row.paused ? tertiary : accent)}
@@ -208,14 +209,20 @@ const NowPlayingWidget = (props: NowPlayingWidgetProps, environment: WidgetEnvir
         </Text>
       </Row>
       <Spacer modifiers={[height(8)]} />
-      <Row modifiers={[fillMaxWidth()]}>
-        {stat(String(props.transcodeCount), props.statLabels.transcodes, props.transcodeCount > 0)}
-        <Spacer modifiers={[width(6)]} />
-        {stat(String(props.directCount), props.statLabels.direct, false)}
-        <Spacer modifiers={[width(6)]} />
-        {stat(props.bitrateValue, props.statLabels.bitrate, false)}
-      </Row>
-      <Spacer modifiers={[height(12)]} />
+      {short ? null : (
+        <Row modifiers={[fillMaxWidth()]}>
+          {stat(
+            String(props.transcodeCount),
+            props.statLabels.transcodes,
+            props.transcodeCount > 0
+          )}
+          <Spacer modifiers={[width(6)]} />
+          {stat(String(props.directCount), props.statLabels.direct, false)}
+          <Spacer modifiers={[width(6)]} />
+          {stat(props.bitrateValue, props.statLabels.bitrate, false)}
+        </Row>
+      )}
+      {short ? null : <Spacer modifiers={[height(12)]} />}
       {empty ? (
         <Box contentAlignment="center" modifiers={[fillMaxSize()]}>
           <Column horizontalAlignment="center">

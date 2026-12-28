@@ -101,16 +101,24 @@ test('the more label for each row count names the streams left out', () => {
     NOW,
     text
   );
-  assert.deepEqual(props.moreLabels, ['+7 more', '+6 more', '+5 more', '+4 more', '+3 more']);
+  assert.deepEqual(props.moreLabels, [
+    '+7 more',
+    '+6 more',
+    '+5 more',
+    '+4 more',
+    '+3 more',
+    '+2 more',
+    '+1 more',
+  ]);
   const two = buildNowPlayingProps([session('a'), session('b')], [], NOW, text);
-  assert.deepEqual(two.moreLabels, ['+2 more', '+1 more', '', '', '']);
+  assert.deepEqual(two.moreLabels, ['+2 more', '+1 more', '', '', '', '', '']);
 });
 
 test('no transcodes leaves the transcode label empty', () => {
   assert.equal(buildNowPlayingProps([session('a')], [], NOW, text).transcodesLabel, '');
 });
 
-test('rows put playing streams first and stop at the large size limit', () => {
+test('rows put playing streams first and stop at the largest size limit', () => {
   const props = buildNowPlayingProps(
     [
       session('a', { state: 'paused' }),
@@ -122,11 +130,11 @@ test('rows put playing streams first and stop at the large size limit', () => {
   );
   assert.deepEqual(
     props.rows.map((r) => r.id),
-    ['b', 'c', 'd', 'e']
+    ['b', 'c', 'd', 'e', 'f', 'g']
   );
   assert.equal(props.streamCount, 8);
   assert.equal(props.rowLimits.systemMedium, 3);
-  assert.equal(WIDGET_ROW_LIMITS.systemLarge, props.rows.length);
+  assert.equal(WIDGET_ROW_LIMITS.systemExtraLargePortrait, props.rows.length);
 });
 
 test('a row shows the series title, the person and the state', () => {

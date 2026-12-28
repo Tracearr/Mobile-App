@@ -11,7 +11,6 @@ import { ErrorState } from '@/components/ui/error-state';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useResponsive } from '@/hooks/useResponsive';
-import { useRouter } from 'expo-router';
 import { useReturnToTabs } from '@/hooks/useOpenInTabs';
 import { haptics } from '@/lib/haptics';
 import { ACCENT_COLOR, colors, layout, spacing } from '@/lib/theme';
@@ -20,7 +19,6 @@ type Segment = 'automations' | 'activity';
 
 export default function AutomationsScreen() {
   const { t } = useTranslation(['pages', 'mobile', 'common']);
-  const router = useRouter();
   const returnToTabs = useReturnToTabs();
   const { horizontalPadding } = useResponsive();
   const { version, supports, isError, refetch } = useServerVersion();
@@ -94,10 +92,7 @@ export default function AutomationsScreen() {
       style={{ flex: 1, backgroundColor: colors.background.dark }}
       edges={['left', 'right', 'bottom']}
     >
-      <ScreenHeader
-        title={t('pages:automations.title')}
-        onBack={router.canGoBack() ? undefined : returnToTabs}
-      />
+      <ScreenHeader title={t('pages:automations.title')} onBack={returnToTabs} />
       {body}
     </SafeAreaView>
   );

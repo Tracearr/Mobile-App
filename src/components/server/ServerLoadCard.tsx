@@ -3,7 +3,7 @@
  * where any selected server reports bandwidth. Sits under Now Playing on the dashboard.
  */
 import { View } from 'react-native';
-import { Canvas, Path } from '@shopify/react-native-skia';
+import { Canvas, Path } from 'react-native-skia';
 import { Play } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { formatPercent, useTranslation } from '@tracearr/translations/mobile';

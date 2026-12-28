@@ -179,6 +179,9 @@ function RootLayoutNav() {
             presentation: 'modal',
           }}
         />
+        {/* Settings is a modal, so this opens as one too, and a header first turned on from
+            inside a modal screen is lost when the screen remounts. */}
+        <Stack.Screen name="automations/index" options={{ headerShown: true }} />
         <Stack.Screen name="+not-found" />
       </Stack>
     </>
@@ -221,7 +224,7 @@ function RootLayout() {
                       toolbar buttons (rns#4163). */}
                   <ThemeProvider value={DarkTheme}>
                     <PostHogProvider
-                      apiKey={process.env.EXPO_PUBLIC_POSTHOG_KEY}
+                      projectToken={process.env.EXPO_PUBLIC_POSTHOG_KEY}
                       options={{
                         host: 'https://us.i.posthog.com',
                         errorTracking: {

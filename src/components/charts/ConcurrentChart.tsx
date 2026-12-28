@@ -5,7 +5,7 @@ import React, { useState, useCallback, useMemo } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { CartesianChart, StackedArea, useChartPressState } from 'victory-native';
-import { LinearGradient, vec } from '@shopify/react-native-skia';
+import { LinearGradient, vec } from 'react-native-skia';
 import { useAnimatedReaction } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Text } from '@/components/ui/text';

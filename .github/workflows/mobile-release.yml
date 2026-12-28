@@ -39,9 +39,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      POSTHOG_CLI_API_KEY: ${{ secrets.POSTHOG_CLI_API_KEY }}
-      POSTHOG_CLI_HOST: ${{ secrets.POSTHOG_CLI_HOST }}
-      POSTHOG_CLI_PROJECT_ID: ${{ secrets.POSTHOG_CLI_PROJECT_ID }}
+      HOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_CLI_API_KEY }}
+      HOG_HOST: ${{ secrets.POSTHOG_CLI_HOST }}
+      HOG_PROJECT_ID: ${{ secrets.POSTHOG_CLI_PROJECT_ID }}
 
     steps:
       - name: Normalise tag
@@ -184,9 +184,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      POSTHOG_CLI_API_KEY: ${{ secrets.POSTHOG_CLI_API_KEY }}
-      POSTHOG_CLI_HOST: ${{ secrets.POSTHOG_CLI_HOST }}
-      POSTHOG_CLI_PROJECT_ID: ${{ secrets.POSTHOG_CLI_PROJECT_ID }}
+      HOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_CLI_API_KEY }}
+      HOG_HOST: ${{ secrets.POSTHOG_CLI_HOST }}
+      HOG_PROJECT_ID: ${{ secrets.POSTHOG_CLI_PROJECT_ID }}
 
     steps:
       - name: Checkout

@@ -1,5 +1,5 @@
 // Uploads an OTA export's Hermes source maps to PostHog with the release the
-// exceptions will carry. In posthog-cli's default event release mode an
+// exceptions will carry. In hog's default event release mode an
 // exception resolves its release from the $app_namespace and $app_version the
 // SDK sends: the platform's application id and the store's marketing version.
 // An OTA runs on every finished build of its runtime, so each store version on
@@ -95,11 +95,12 @@ function main() {
       'pnpm',
       [
         'exec',
-        'posthog-cli',
-        'hermes',
+        'hog',
+        'error-tracking',
         'upload',
-        '--directory',
         directory,
+        '--kind',
+        'hermes',
         '--release-name',
         name,
         '--release-version',

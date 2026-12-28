@@ -1,4 +1,4 @@
-import { Circle, Line, vec } from '@shopify/react-native-skia';
+import { Circle, Line, vec } from 'react-native-skia';
 import { useAnimatedReaction, useDerivedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import type { ChartBounds } from 'victory-native';

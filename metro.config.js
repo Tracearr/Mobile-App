@@ -59,11 +59,4 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   return context.resolveRequest(context, moduleName, platform);
 };
 
-// Worklets bundle mode (the SDK 57 Reanimated/Hermes memory workaround) is off,
-// here and in babel.config.js. Its react-native shim ends in a bare
-// require('react-native'), which react-native-css remaps straight back to the
-// shim, so the two cycle through NativeModules until the stack blows and "main"
-// never registers. Both wrapping orders cycle, so ordering is not a way out.
-// Still unfixed in worklets 0.12.2; the shim needs an
-// internal sentinel specifier first. Tracked as reanimated#9817.
 module.exports = withNativewind(config, { input: './global.css' });

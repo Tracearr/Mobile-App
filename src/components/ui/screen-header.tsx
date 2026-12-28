@@ -1,5 +1,5 @@
 import { PixelRatio, Platform, Pressable } from 'react-native';
-import { Stack, useNavigation, useRouter, type NativeStackNavigationOptions } from 'expo-router';
+import { Stack, useCanGoBack, useNavigation, type NativeStackNavigationOptions } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { colors } from '@/lib/theme';
@@ -58,14 +58,14 @@ export interface ScreenHeaderProps {
 
 export function ScreenHeader({ title, onBack: onBackProp, right }: ScreenHeaderProps) {
   const { t } = useTranslation(['common']);
-  const router = useRouter();
+  const canGoBackInRouter = useCanGoBack();
   const navigation = useNavigation();
   const useToolbar = Platform.OS === 'ios';
-  // Both sources, because each is false on one first render: router.canGoBack()
+  // Both sources, because each is false on one first render: useCanGoBack()
   // until the container reports ready (a screen seeded under a cold deep link),
   // navigation.canGoBack() until a nested stack has joined its parent (Alerts
   // pushed from a tab).
-  const canGoBack = router.canGoBack() || navigation.canGoBack();
+  const canGoBack = canGoBackInRouter || navigation.canGoBack();
   const onBack = useToolbar || !canGoBack ? onBackProp : undefined;
 
   return (

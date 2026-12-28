@@ -1,0 +1,14 @@
+diff --git a/android/CMakeLists.txt b/android/CMakeLists.txt
+index 337228a9616ef8b668d925a4dd07d29a8db89a8d..ea272ebb679b2fdd697efe78424543f1f1f4c1b8 100644
+--- a/android/CMakeLists.txt
++++ b/android/CMakeLists.txt
+@@ -27,3 +27,9 @@ target_link_libraries(
+     reactnative
+     react_codegen_QuickBase64Spec
+ )
++
++# The codegen output in android/generated is shipped prebuilt and calls an API React
++# Native 0.89 deprecates, which its -Werror turns into a failure (upstream #58).
++if(TARGET react_codegen_QuickBase64Spec)
++    target_compile_options(react_codegen_QuickBase64Spec PRIVATE -Wno-deprecated-declarations)
++endif()

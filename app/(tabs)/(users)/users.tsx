@@ -145,7 +145,8 @@ export default function UsersScreen() {
       extraData={{ showServers, selectedId }}
       // a re-sort keeps the old rows up, and anchoring would scroll after the top user's new spot
       maintainVisibleContentPosition={{ disabled: true }}
-      contentInsetAdjustmentBehavior="automatic"
+      // See the history list.
+      contentInsetAdjustmentBehavior="scrollableAxes"
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       // See the history list: FlashList 2.3 can pass undefined (Shopify/flash-list#2527).

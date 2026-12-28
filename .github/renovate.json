@@ -85,7 +85,7 @@
         "@react-native-*/*",
         "@react-navigation/*",
         "@gorhom/bottom-sheet",
-        "@shopify/react-native-skia",
+        "react-native-skia",
         "nativewind",
         "victory-native",
         "lucide-react-native"
@@ -134,7 +134,7 @@
         "react-native-svg",
         "react-native-worklets",
         "@react-native-async-storage/async-storage",
-        "@shopify/react-native-skia"
+        "react-native-skia"
       ],
       "matchUpdateTypes": ["major", "minor"],
       "dependencyDashboardApproval": true
@@ -144,7 +144,7 @@
     {
       "matchManagers": ["npm"],
       "matchPackageNames": [
-        "@shopify/react-native-skia",
+        "react-native-skia",
         "react-native-quick-crypto",
         "react-native-nitro-modules"
       ],

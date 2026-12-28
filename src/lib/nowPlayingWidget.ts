@@ -117,8 +117,8 @@ export type WidgetSession = Pick<
   | 'totalDurationMs'
 > & { user: Pick<ActiveSession['user'], 'username' | 'identityName'> | null };
 
-// The most rows each size can show; both show fewer as each row grows extra lines.
-export const WIDGET_ROW_LIMITS = { systemMedium: 3, systemLarge: 4 };
+// The most rows each iOS size can show; all show fewer as each row grows extra lines.
+export const WIDGET_ROW_LIMITS = { systemMedium: 3, systemLarge: 4, systemExtraLargePortrait: 6 };
 const SNAPSHOT_ROWS = Math.max(...Object.values(WIDGET_ROW_LIMITS));
 export const WIDGET_STALE_AFTER_MS = 15 * 60 * 1000;
 export const WIDGET_DATED_AFTER_MS = 12 * 60 * 60 * 1000;

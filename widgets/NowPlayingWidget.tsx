@@ -44,6 +44,8 @@ const NowPlayingWidget = (
 ) => {
   'widget';
   const family = environment.widgetFamily;
+  const portrait = family === 'systemExtraLargePortrait';
+  const large = family === 'systemLarge' || portrait;
   const renderedAt = environment.date ? environment.date.getTime() : props.asOfMs;
   const stale = props.asOfMs > 0 && renderedAt >= props.staleAtMs;
   const asOf =
@@ -279,12 +281,12 @@ const NowPlayingWidget = (
     <HStack alignment="firstTextBaseline" spacing={4}>
       {glyph('exclamationmark.triangle', 11, warning)}
       <Text modifiers={[font({ size: 11, weight: 'medium' }), warning, lineLimit(1)]}>
-        {family === 'systemLarge' ? props.serversDownLabel : props.serversDownCountLabel}
+        {large ? props.serversDownLabel : props.serversDownCountLabel}
       </Text>
     </HStack>
   ) : null;
 
-  if (family !== 'systemMedium' && family !== 'systemLarge') {
+  if (family !== 'systemMedium' && !large) {
     const top = props.rows[0];
     return (
       <VStack alignment="leading" spacing={0} modifiers={[link, fill, surface]}>
@@ -316,7 +318,6 @@ const NowPlayingWidget = (
     );
   }
 
-  const large = family === 'systemLarge';
   const options = environment.configuration;
   const who = (row: NowPlayingRow) => [
     options.showEpisode ? row.episode : '',
@@ -412,7 +413,8 @@ const NowPlayingWidget = (
 
   // Each size fits fewer rows as the Edit Widget options grow them.
   const rowCap = large
-    ? props.rowLimits.systemLarge - Number(showsHow && options.showProgress)
+    ? props.rowLimits[portrait ? 'systemExtraLargePortrait' : 'systemLarge'] -
+      Number(showsHow && options.showProgress)
     : props.rowLimits.systemMedium - Number(showsHow || options.showProgress);
   const shown = Math.min(props.rows.length, rowCap);
   const more = props.moreLabels[shown] ? (

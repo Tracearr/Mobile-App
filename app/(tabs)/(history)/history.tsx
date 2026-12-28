@@ -170,7 +170,9 @@ export default function HistoryScreen() {
         extraData={selectedId}
         ItemSeparatorComponent={HistoryRowSeparator}
         contentContainerStyle={{ paddingBottom: 24 }}
-        contentInsetAdjustmentBehavior="automatic"
+        // Not "automatic": that also pads for the iPhone Duo rail, which the stack layout already
+        // clears, and FlashList keeps a row width it measures while that padding comes and goes.
+        contentInsetAdjustmentBehavior="scrollableAxes"
         keyboardShouldPersistTaps="handled"
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.5}
