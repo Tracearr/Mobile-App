@@ -180,8 +180,10 @@ function QuietTime({
       ) : (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={label}
+          accessibilityLabel={`${label}, ${formatDate(value, TIME_OPTIONS)}`}
           onPress={() => setOpen(true)}
+          className="active:opacity-70"
+          style={{ minHeight: 48, justifyContent: 'center' }}
         >
           <Text className="text-primary text-base">{formatDate(value, TIME_OPTIONS)}</Text>
         </Pressable>
@@ -203,6 +205,9 @@ function QuietTime({
     </View>
   );
 }
+
+// Lines text up with the label beside an 18 dp icon and its 10 dp gap.
+const ICON_INDENT = { marginLeft: 28 };
 
 function SettingRow({
   icon: Icon,
@@ -236,22 +241,16 @@ function SettingRow({
         </View>
         {description ? (
           <Text
-            className={cn(
-              'text-muted-foreground mt-0.5 text-xs',
-              Icon && 'ml-7',
-              disabled && 'opacity-50'
-            )}
+            className={cn('text-muted-foreground mt-0.5 text-xs', disabled && 'opacity-50')}
+            style={Icon && ICON_INDENT}
           >
             {description}
           </Text>
         ) : null}
         {note ? (
           <Text
-            className={cn(
-              'mt-0.5 text-xs',
-              note.warn ? 'text-warning' : 'text-muted-foreground',
-              Icon && 'ml-7'
-            )}
+            className={cn('mt-0.5 text-xs', note.warn ? 'text-warning' : 'text-muted-foreground')}
+            style={Icon && ICON_INDENT}
           >
             {note.text}
           </Text>
@@ -349,10 +348,12 @@ export default function NotificationSettingsScreen() {
       );
       return { previousData };
     },
-    onError: (_err, _newData, context) => {
+    onError: (error: Error, _newData, context) => {
       if (context?.previousData) {
         queryClient.setQueryData(queryKeys.notifications.preferences(), context.previousData);
       }
+      haptics.error();
+      Alert.alert(t('common:errors.somethingWentWrong'), error.message);
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.notifications.preferences() });

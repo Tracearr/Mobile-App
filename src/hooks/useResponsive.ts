@@ -3,8 +3,11 @@ import { useMemo } from 'react';
 import { breakpoints, heightBreakpoints, spacing } from '@/lib/theme';
 import { isSplitWidth } from '@/lib/splitLayout';
 
+// Narrower than this, a Now Playing card's icons leave no room for its title.
+const MIN_CARD_WIDTH = 400;
+
 export function cardColumns(width: number) {
-  return width >= breakpoints.expanded ? 3 : width >= breakpoints.medium ? 2 : 1;
+  return Math.min(3, Math.max(1, Math.floor(width / MIN_CARD_WIDTH)));
 }
 
 export function useResponsive() {

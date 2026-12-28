@@ -125,8 +125,21 @@ export function ConcurrentChart({
     ? displayValue.direct + displayValue.directStream + displayValue.transcode
     : 0;
 
+  const peak = Math.max(0, ...stackTotals);
+  const peakDate = dates[stackTotals.indexOf(peak)];
+  const summary = t('mobile:a11y.concurrentSummary', {
+    peak: t('common:count.stream', { count: peak }),
+    when: peakDate ? formatReadoutDate(peakDate, period) : '',
+    defaultValue: 'Highest {{peak}}, {{when}}',
+  });
+
   return (
-    <ChartCard height={height} isLoading={isLoading} isEmpty={!hasCounts(stackTotals)}>
+    <ChartCard
+      height={height}
+      isLoading={isLoading}
+      isEmpty={!hasCounts(stackTotals)}
+      summary={summary}
+    >
       {/* Legend */}
       <View className="mb-1 flex-row justify-end gap-4 px-1">
         <View className="flex-row items-center gap-1">

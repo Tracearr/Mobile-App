@@ -95,7 +95,7 @@ function SettingsRow({
     <Pressable
       onPress={onPress}
       accessibilityRole={external ? 'link' : 'button'}
-      className="flex-row items-center justify-between px-4 py-3.5"
+      className="flex-row items-center justify-between px-4 py-3.5 active:opacity-70"
     >
       <View className="flex-1 flex-row items-center gap-4">
         {icon}

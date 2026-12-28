@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, RefreshControl, ActivityIndicator } from 'react-native';
+import { View, RefreshControl, ActivityIndicator, ScrollView } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { Activity } from 'lucide-react-native';
 import { RUN_OUTCOMES, type RunOutcome } from '@tracearr/shared';
@@ -88,12 +88,21 @@ export function RunsFeed({ horizontalPadding }: { horizontalPadding: number }) {
                 : t('pages:automations.detail.noRuns')}
             </Text>
           ) : null}
-          <SegmentedControl
-            options={tabOptions}
-            value={tab}
-            onChange={handleTabChange}
-            accessibilityLabel={t('pages:automations.activity.tabsLabel')}
-          />
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            // Room for the segments' touch slop, which a scroll view clips at its own edge.
+            style={{ marginVertical: -8 }}
+            contentContainerStyle={{ paddingVertical: 8, minWidth: '100%' }}
+          >
+            <SegmentedControl
+              options={tabOptions}
+              value={tab}
+              onChange={handleTabChange}
+              fullWidth={false}
+              accessibilityLabel={t('pages:automations.activity.tabsLabel')}
+            />
+          </ScrollView>
         </View>
       }
       ListFooterComponent={

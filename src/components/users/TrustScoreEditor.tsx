@@ -96,6 +96,7 @@ export function TrustScoreEditor({ target, onClose }: TrustScoreEditorProps) {
         </Button>
         <Slider
           style={{ flex: 1 }}
+          accessibilityLabel={t('common:labels.trustScore')}
           value={score}
           minimumValue={MIN_SCORE}
           maximumValue={MAX_SCORE}

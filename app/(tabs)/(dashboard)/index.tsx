@@ -4,8 +4,8 @@
  *
  * Responsive layout:
  * - Compact: single column, stacked cards
- * - Medium (600+): 2-column grid for Now Playing, larger map
- * - Expanded (840+): 3-column grid for Now Playing
+ * - Medium (600+): larger tiles and map
+ * - Now Playing gets a second and third column once each card has room for its title
  *
  * Now Playing columns follow the screen's own width, not the window's, so the
  * iPad sidebar and Android split windows get the columns that actually fit.
@@ -26,6 +26,7 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 import { api } from '@/lib/api';
+import { formatWatchTime } from '@/lib/dateFormat';
 import { queryKeys } from '@/lib/queryKeys';
 import { ROUTES } from '@/lib/routes';
 import { useMediaServer } from '@/providers/MediaServerProvider';
@@ -43,9 +44,13 @@ import { ErrorState } from '@/components/ui/error-state';
 import { SectionHeader } from '@/components/ui/section-header';
 import { spacing, ACCENT_COLOR, colors } from '@/lib/theme';
 import { SERVER_PROFILES, isServerType } from '@tracearr/shared';
-import { useTranslation } from '@tracearr/translations/mobile';
+import { formatNumber, useTranslation } from '@tracearr/translations/mobile';
 
 const TILE_GAP = spacing.sm;
+const HOUR_MS = 3_600_000;
+
+const formatCount = (count: number | undefined) =>
+  count === undefined ? '-' : formatNumber(count);
 
 function TileRow({ compact, children }: { compact: boolean; children: ReactNode }) {
   return compact ? (
@@ -72,7 +77,7 @@ function StatTile({
 }: {
   icon: LucideIcon;
   label: string;
-  value: string | number;
+  value: string;
   subValue?: string;
   // Phones show the four tiles as cells of one card, in a single row
   compact: boolean;
@@ -91,9 +96,11 @@ function StatTile({
         <View className="flex-row items-center gap-1">
           <Icon size={13} color={ACCENT_COLOR} />
           <Text
-            className="text-base font-semibold"
+            className="flex-shrink text-base font-semibold"
             style={{ fontVariant: ['tabular-nums'] }}
             numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
           >
             {value}
           </Text>
@@ -280,14 +287,14 @@ export default function DashboardScreen() {
                 <StatTile
                   icon={TriangleAlert}
                   label={t('pages:dashboard.alerts')}
-                  value={stats?.alertsLast24h ?? '-'}
+                  value={formatCount(stats?.alertsLast24h)}
                   compact={!isTablet}
                   onPress={() => router.push(ROUTES.ALERTS)}
                 />
                 <StatTile
                   icon={CirclePlay}
                   label={t('pages:dashboard.plays')}
-                  value={stats?.todayPlays ?? '-'}
+                  value={formatCount(stats?.todayPlays)}
                   subValue={
                     stats && stats.todaySessions > stats.todayPlays
                       ? t('common:count.session', { count: stats.todaySessions })
@@ -299,14 +306,14 @@ export default function DashboardScreen() {
                 <StatTile
                   icon={Clock}
                   label={t('pages:dashboard.watchTime')}
-                  value={stats ? `${stats.watchTimeHours}h` : '-'}
+                  value={stats ? formatWatchTime(stats.watchTimeHours * HOUR_MS) : '-'}
                   compact={!isTablet}
                   onPress={() => router.push(ROUTES.ACTIVITY)}
                 />
                 <StatTile
                   icon={Users}
                   label={t('pages:dashboard.activeUsers')}
-                  value={stats?.activeUsersToday ?? '-'}
+                  value={formatCount(stats?.activeUsersToday)}
                   compact={!isTablet}
                   onPress={() => router.push(ROUTES.USERS)}
                 />
@@ -347,7 +354,13 @@ export default function DashboardScreen() {
                             className="text-muted-foreground text-xs"
                             style={{ fontVariant: ['tabular-nums'] }}
                           >
-                            {`${t('mobile:resources.cpu')} ${formatUtilization(busiest.cpu)}`}
+                            {[
+                              isMultiServer && isTablet ? busiest.server.name : null,
+                              t('mobile:resources.cpu'),
+                              formatUtilization(busiest.cpu),
+                            ]
+                              .filter(Boolean)
+                              .join(' ')}
                           </Text>
                         </View>
                       ) : null}

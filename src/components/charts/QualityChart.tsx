@@ -5,7 +5,6 @@ import React from 'react';
 import { View } from 'react-native';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { Text } from '@/components/ui/text';
-import { colors } from '../../lib/theme';
 import { ChartCard } from './ChartCard';
 import { PLAYBACK_COLORS } from './chartColors';
 
@@ -35,7 +34,7 @@ export function QualityChart({
   const rows = [
     {
       label: t('common:playback.directPlay'),
-      color: colors.success,
+      color: PLAYBACK_COLORS.direct,
       count: directPlay,
       percent: directPlayPercent,
     },

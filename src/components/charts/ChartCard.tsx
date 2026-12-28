@@ -1,6 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import { useTranslation } from '@tracearr/translations/mobile';
+import { formatNumber, useTranslation } from '@tracearr/translations/mobile';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
@@ -10,11 +10,20 @@ interface ChartCardProps {
   height?: number;
   isLoading?: boolean;
   isEmpty: boolean;
+  /** What a screen reader says for the drawing: its total and its high point. */
+  summary?: string;
   className?: string;
   children: React.ReactNode;
 }
 
-export function ChartCard({ height, isLoading, isEmpty, className, children }: ChartCardProps) {
+export function ChartCard({
+  height,
+  isLoading,
+  isEmpty,
+  summary,
+  className,
+  children,
+}: ChartCardProps) {
   const { t } = useTranslation(['common']);
   const showChart = !isLoading && !isEmpty;
 
@@ -27,6 +36,8 @@ export function ChartCard({ height, isLoading, isEmpty, className, children }: C
         className
       )}
       style={{ height }}
+      accessible={showChart && !!summary}
+      accessibilityLabel={showChart ? summary : undefined}
     >
       {isLoading ? (
         <ActivityIndicator color={ACCENT_COLOR} accessibilityLabel={t('common:states.loading')} />
@@ -37,6 +48,18 @@ export function ChartCard({ height, isLoading, isEmpty, className, children }: C
       )}
     </Card>
   );
+}
+
+/** Reads a plays chart aloud, for example "10,001 plays. Highest 1,510, Saturday". */
+export function usePlaysSummary(counts: number[], labelAt: (index: number) => string): string {
+  const { t } = useTranslation(['common', 'mobile']);
+  const peak = Math.max(0, ...counts);
+  return t('mobile:a11y.playsSummary', {
+    total: t('common:count.play', { count: counts.reduce((sum, count) => sum + count, 0) }),
+    peak: formatNumber(peak),
+    when: labelAt(counts.indexOf(peak)),
+    defaultValue: '{{total}}. Highest {{peak}}, {{when}}',
+  });
 }
 
 interface PlaysReadoutProps {

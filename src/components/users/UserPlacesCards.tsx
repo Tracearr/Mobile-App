@@ -4,6 +4,7 @@ import { MapPin, Smartphone, type LucideIcon } from 'lucide-react-native';
 import type { UserLocation, UserDevice } from '@tracearr/shared';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { Text } from '@/components/ui/text';
+import { LG_HIT_SLOP } from '@/components/ui/button';
 import { safeFormatDistanceToNow } from '@/lib/dateFormat';
 import { countryName } from '@/lib/regionNames';
 import { ACCENT_COLOR } from '@/lib/theme';
@@ -54,6 +55,7 @@ function ExpandToggle({
       accessibilityRole="button"
       accessibilityState={{ expanded }}
       onPress={onPress}
+      hitSlop={LG_HIT_SLOP}
       className="min-h-11 items-center justify-center active:opacity-70"
     >
       <Text className="text-primary text-xs font-medium">
@@ -90,7 +92,7 @@ export function UserLocationsCard({
           title={
             [location.city, location.region, location.country && countryName(location.country)]
               .filter(Boolean)
-              .join(', ') || unknown
+              .join(', ') || (location.isLocal ? t('common:labels.local') : unknown)
           }
           lines={[
             `${t('common:count.session', { count: location.sessionCount })} · ${safeFormatDistanceToNow(location.lastSeenAt, unknown)}`,

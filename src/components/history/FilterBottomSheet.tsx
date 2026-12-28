@@ -34,7 +34,7 @@ import {
 import { useTranslation } from '@tracearr/translations/mobile';
 import { useResponsive } from '@/hooks/useResponsive';
 import { Text } from '@/components/ui/text';
-import { Button } from '@/components/ui/button';
+import { Button, LG_HIT_SLOP } from '@/components/ui/button';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import { useProfileLabels } from '@/hooks/useProfileLabels';
 import { showsProfiles } from '@/lib/profiles';
@@ -222,7 +222,7 @@ function ChipOption({
       accessibilityLabel={label}
       accessibilityState={{ checked: isSelected }}
       className={cn(
-        'min-h-11 min-w-[47%] flex-row items-center gap-2 rounded-lg border px-3.5 py-2.5',
+        'min-h-12 w-[48.8%] flex-row items-center gap-2 rounded-lg border px-3.5 py-2.5 active:opacity-70',
         isSelected ? 'border-primary bg-primary/15' : 'border-border bg-surface'
       )}
     >
@@ -402,7 +402,7 @@ export const FilterBottomSheet = forwardRef<FilterBottomSheetRef, FilterBottomSh
             <GroupLabel>
               {t('mobile:history.filters.mediaType', { defaultValue: 'Media Type' })}
             </GroupLabel>
-            <View className="flex-row flex-wrap gap-2">
+            <View className="flex-row flex-wrap justify-between gap-y-2">
               {MEDIA_TYPES.map(({ value, labelKey, icon }) => (
                 <ChipOption
                   key={value}
@@ -417,7 +417,7 @@ export const FilterBottomSheet = forwardRef<FilterBottomSheetRef, FilterBottomSh
 
           <View className="px-4 pt-5">
             <GroupLabel>{t('mobile:activity.playbackQuality')}</GroupLabel>
-            <View className="flex-row flex-wrap gap-2">
+            <View className="flex-row flex-wrap justify-between gap-y-2">
               {TRANSCODE_OPTIONS.map(({ value, icon }) => (
                 <ChipOption
                   key={value}
@@ -522,7 +522,8 @@ export const FilterBottomSheet = forwardRef<FilterBottomSheetRef, FilterBottomSh
                 onPress={() => setActiveSection('main')}
                 accessibilityRole="button"
                 accessibilityLabel={t('common:actions.back')}
-                className="min-h-11 flex-row items-center pr-2"
+                hitSlop={LG_HIT_SLOP}
+                className="min-h-11 flex-row items-center pr-2 active:opacity-70"
               >
                 <ChevronLeft size={20} color={ACCENT_COLOR} />
                 <Text className="text-primary ml-1 text-[15px]">{t('common:actions.back')}</Text>
@@ -540,7 +541,8 @@ export const FilterBottomSheet = forwardRef<FilterBottomSheetRef, FilterBottomSh
                 <Pressable
                   onPress={() => clear({ ...filters, [key]: [] })}
                   accessibilityRole="button"
-                  className="min-h-11 justify-center px-2"
+                  hitSlop={LG_HIT_SLOP}
+                  className="min-h-11 justify-center px-2 active:opacity-70"
                 >
                   <Text className="text-primary text-[13px]">
                     {t('mobile:history.filters.clearCount', {
@@ -569,6 +571,8 @@ export const FilterBottomSheet = forwardRef<FilterBottomSheetRef, FilterBottomSh
     return (
       <BottomSheet
         ref={bottomSheetRef}
+        // The library makes the sheet one accessible element, which hides every control in it from VoiceOver.
+        accessible={false}
         index={-1}
         snapPoints={snapPoints}
         enablePanDownToClose

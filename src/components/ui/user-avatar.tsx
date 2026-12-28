@@ -87,7 +87,7 @@ export function UserAvatar({ thumbUrl, serverId, name, size = 40 }: UserAvatarPr
     >
       <Text
         style={{ fontSize, lineHeight: fontSize * 1.2 }}
-        className="text-foreground font-semibold"
+        className="text-primary-foreground font-semibold"
       >
         {initials}
       </Text>

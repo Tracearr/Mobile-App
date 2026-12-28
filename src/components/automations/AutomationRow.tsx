@@ -7,6 +7,7 @@ import { Text } from '@/components/ui/text';
 import { SeverityBadge } from '@/components/violations/SeverityBadge';
 import { actionLabel, actionTypes, conditionCount, triggerSummary } from '@/lib/automations';
 import { safeFormatDistanceToNow } from '@/lib/dateFormat';
+import { useAnnouncement } from '@/hooks/useAnnouncement';
 import { haptics } from '@/lib/haptics';
 import { colors } from '@/lib/theme';
 import { AutomationKindBadge } from './AutomationKindBadge';
@@ -24,7 +25,17 @@ export function AutomationRow({ automation, lastRun }: AutomationRowProps) {
   const translate = useTranslate();
   const toggle = useSetAutomationActive();
   // FlashList recycles this component, so a failure only counts for the row that caused it.
-  const failed = toggle.isError && toggle.variables.id === automation.id;
+  const failure =
+    toggle.isError && toggle.variables.id === automation.id
+      ? toggle.variables.isActive
+        ? t('mobile:automations.turnOnFailed', {
+            defaultValue: 'Could not turn this on. It is still off.',
+          })
+        : t('mobile:automations.turnOffFailed', {
+            defaultValue: 'Could not turn this off. It is still on.',
+          })
+      : null;
+  useAnnouncement(failure);
 
   const conditions = conditionCount(automation);
   const actions = actionTypes(automation);
@@ -95,19 +106,13 @@ export function AutomationRow({ automation, lastRun }: AutomationRowProps) {
         </View>
       ) : null}
 
-      {failed ? (
+      {failure ? (
         <Text
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
           className="text-danger mt-3 text-xs font-medium"
         >
-          {toggle.variables.isActive
-            ? t('mobile:automations.turnOnFailed', {
-                defaultValue: 'Could not turn this on. It is still off.',
-              })
-            : t('mobile:automations.turnOffFailed', {
-                defaultValue: 'Could not turn this off. It is still on.',
-              })}
+          {failure}
         </Text>
       ) : null}
     </Card>

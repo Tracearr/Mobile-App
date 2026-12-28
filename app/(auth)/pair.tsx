@@ -20,6 +20,7 @@ import { ROUTES } from '@/lib/routes';
 import { validateServerUrl, isInternalUrl, showInternalUrlWarning } from '@/lib/validation';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
+import { useAnnouncement } from '@/hooks/useAnnouncement';
 import { ACCENT_COLOR, colors, layout } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@tracearr/translations/mobile';
@@ -44,6 +45,7 @@ export default function PairScreen() {
   // Single-server auth model
   const isInitializing = useAuthStateStore((s) => s.isInitializing);
   const error = useAuthStateStore((s) => s.error);
+  useAnnouncement(error);
   const pairServer = useAuthStateStore((s) => s.pairServer);
   const clearError = useAuthStateStore((s) => s.clearError);
 
@@ -278,7 +280,15 @@ export default function PairScreen() {
                 />
               </View>
 
-              {error && <Text className="text-danger text-center text-sm">{error}</Text>}
+              {error && (
+                <Text
+                  accessibilityRole="alert"
+                  accessibilityLiveRegion="polite"
+                  className="text-danger text-center text-sm"
+                >
+                  {error}
+                </Text>
+              )}
 
               <Button
                 size="lg"

@@ -7,7 +7,7 @@ import { useAnimatedReaction } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { ACCENT_COLOR } from '../../lib/theme';
 import { useChartFont } from './useChartFont';
-import { ChartCard, PlaysReadout } from './ChartCard';
+import { ChartCard, PlaysReadout, usePlaysSummary } from './ChartCard';
 import { ChartCursor } from './ChartCursor';
 import { AXIS_COLORS } from './chartColors';
 import { COUNT_TICKS, countDomain, hasCounts } from './countAxis';
@@ -62,8 +62,10 @@ export function HourOfDayChart({ data, height = 180, isLoading }: HourOfDayChart
   const chartData = useMemo(() => data.map((d) => ({ x: d.hour, count: d.count })), [data]);
   const counts = chartData.map((d) => d.count);
 
+  const summary = usePlaysSummary(counts, (index) => formatHourOfDay(chartData[index]?.x ?? 0));
+
   return (
-    <ChartCard height={height} isLoading={isLoading} isEmpty={!hasCounts(counts)}>
+    <ChartCard height={height} isLoading={isLoading} isEmpty={!hasCounts(counts)} summary={summary}>
       <PlaysReadout
         color={BAR_COLOR}
         active={

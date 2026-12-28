@@ -63,7 +63,8 @@ export function UnauthenticatedScreen() {
         </Text>
 
         <Pressable
-          className="bg-primary mb-4 w-full items-center rounded-md px-8 py-4"
+          accessibilityRole="button"
+          className="bg-primary mb-4 w-full items-center rounded-md px-8 py-4 active:opacity-70"
           onPress={() => void handleScanQR()}
         >
           <Text className="text-primary-foreground text-base font-semibold">
@@ -71,7 +72,11 @@ export function UnauthenticatedScreen() {
           </Text>
         </Pressable>
 
-        <Pressable className="py-4" onPress={() => void handleManualEntry()}>
+        <Pressable
+          accessibilityRole="button"
+          className="py-4 active:opacity-70"
+          onPress={() => void handleManualEntry()}
+        >
           <Text className="text-muted-foreground text-base">{t('mobile:pair.enterManually')}</Text>
         </Pressable>
       </View>

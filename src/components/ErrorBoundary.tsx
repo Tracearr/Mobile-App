@@ -72,7 +72,7 @@ function ErrorFallback({ error, resetError }: { error: unknown; resetError: () =
           </ScrollView>
         )}
 
-        <TouchableOpacity style={styles.button} onPress={resetError}>
+        <TouchableOpacity accessibilityRole="button" style={styles.button} onPress={resetError}>
           <RefreshCw size={20} color={ACCENT_FOREGROUND} />
           <Text style={styles.buttonText}>{t('common:actions.tryAgain')}</Text>
         </TouchableOpacity>

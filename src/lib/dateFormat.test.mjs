@@ -47,7 +47,7 @@ test('watch time keeps minutes under a day and matches web above it', () => {
   assert.equal(formatWatchTime(45 * MINUTE), '45m');
   assert.equal(formatWatchTime(5 * HOUR + 30 * MINUTE), '5h 30m');
   assert.equal(formatWatchTime(3 * DAY + 4 * HOUR + 59 * MINUTE), '3d 4h');
-  assert.equal(formatWatchTime(377 * DAY + 4 * HOUR), '1yr 12d 4h');
+  assert.equal(formatWatchTime(377 * DAY + 4 * HOUR), '1yr 12d');
 });
 
 test('axis labels carry the year once ticks sit a month apart', () => {

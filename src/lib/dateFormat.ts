@@ -374,7 +374,7 @@ export function formatWatchTime(ms: number | null | undefined): string {
   const days = Math.floor(hours / 24);
   const years = Math.floor(days / 365);
 
-  if (years > 0) return `${years}yr ${days % 365}d ${hours % 24}h`;
+  if (years > 0) return `${years}yr ${days % 365}d`;
   if (days > 0) return `${days}d ${hours % 24}h`;
   if (hours > 0) return `${hours}h ${totalMinutes % 60}m`;
   return `${totalMinutes}m`;

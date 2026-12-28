@@ -15,7 +15,13 @@ import { borderRadius, colors } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { formatDuration, formatListTimestamp } from '@/lib/dateFormat';
 import { useDateConventions } from '@/lib/dateSettings';
-import { formatEpisodeLabel, type SessionWithDetails, type MediaType } from '@tracearr/shared';
+import { getMediaDisplay } from '@/lib/mediaDisplay';
+import {
+  PLAYBACK_DECISION_LABEL_KEYS,
+  playbackDecision,
+  type MediaType,
+  type SessionWithDetails,
+} from '@tracearr/shared';
 
 interface HistoryRowProps {
   session: SessionWithDetails;
@@ -30,30 +36,6 @@ function getProgress(session: SessionWithDetails): number {
   if (!session.totalDurationMs || session.totalDurationMs === 0) return 0;
   const progress = session.progressMs ?? 0;
   return Math.min(100, Math.round((progress / session.totalDurationMs) * 100));
-}
-
-// Get content title with proper formatting for different media types
-function getContentTitle(session: SessionWithDetails): { primary: string; secondary?: string } {
-  if (session.mediaType === 'episode' && session.grandparentTitle) {
-    const epNum = formatEpisodeLabel(session.seasonNumber, session.episodeNumber) ?? '';
-    return {
-      primary: session.grandparentTitle,
-      secondary: `${epNum}${epNum ? ' · ' : ''}${session.mediaTitle}`,
-    };
-  }
-  if (session.mediaType === 'track') {
-    const parts: string[] = [];
-    if (session.artistName) parts.push(session.artistName);
-    if (session.albumName) parts.push(session.albumName);
-    return {
-      primary: session.mediaTitle,
-      secondary: parts.length > 0 ? parts.join(' · ') : undefined,
-    };
-  }
-  return {
-    primary: session.mediaTitle,
-    secondary: session.year ? `(${session.year})` : undefined,
-  };
 }
 
 // Media type icon component
@@ -90,8 +72,13 @@ export function HistoryRow({ session, onPress, selected = false }: HistoryRowPro
   const getImageUrl = useImageUrl();
   const displayName =
     session.user?.identityName ?? session.user?.username ?? t('common:labels.unknown');
-  const title = getContentTitle(session);
+  const title = getMediaDisplay(session);
   const progress = getProgress(session);
+  // A channel has no length to be part-way through.
+  const isLive = session.mediaType === 'live';
+  const playbackLabel = t(PLAYBACK_DECISION_LABEL_KEYS[playbackDecision(session)], {
+    ns: 'common',
+  });
   const dateTimeStr = formatListTimestamp(session.startedAt);
   const duration = formatDuration(session.durationMs);
   const platform = session.platform || session.product;
@@ -108,11 +95,22 @@ export function HistoryRow({ session, onPress, selected = false }: HistoryRowPro
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={[title.primary, title.secondary, displayName, profile, dateTimeStr]
+      accessibilityState={{ selected }}
+      accessibilityLabel={[
+        title.title,
+        title.subtitle,
+        displayName,
+        profile,
+        platform,
+        dateTimeStr,
+        duration,
+        playbackLabel,
+        isLive ? null : `${progress}%`,
+      ]
         .filter(Boolean)
         .join(', ')}
       className={cn(
-        'flex-row items-center gap-2.5 px-4 py-2.5',
+        'flex-row items-center gap-2.5 px-4 py-2.5 active:opacity-70',
         selected ? 'bg-primary/10' : 'bg-card'
       )}
     >
@@ -138,18 +136,18 @@ export function HistoryRow({ session, onPress, selected = false }: HistoryRowPro
       )}
 
       <View className="flex-1 justify-between">
-        <View className="flex-row items-start">
+        <View className="flex-row items-start gap-2">
           <View className="flex-1 gap-0.5">
             <View className="flex-row items-center gap-1.5">
               <MediaTypeIcon type={session.mediaType || 'movie'} />
               <Text numberOfLines={1} className="flex-1 text-sm font-semibold">
-                {title.primary}
+                {title.title}
               </Text>
             </View>
 
-            {title.secondary && (
+            {title.subtitle && (
               <Text numberOfLines={1} className="text-muted-foreground ml-5 text-xs">
-                {title.secondary}
+                {title.subtitle}
               </Text>
             )}
 
@@ -168,7 +166,7 @@ export function HistoryRow({ session, onPress, selected = false }: HistoryRowPro
 
         <View className="mt-1.5 flex-row items-center gap-2">
           <QualityBadge session={session} />
-          <ProgressBar progress={progress} />
+          {isLive ? <View className="flex-1" /> : <ProgressBar progress={progress} />}
           <ChevronRight size={14} color={colors.icon.default} />
         </View>
       </View>

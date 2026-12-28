@@ -64,8 +64,14 @@ export function TerminateSessionDialog({
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1 }}
       >
-        <Pressable className="flex-1 items-center justify-center bg-black/60" onPress={close}>
+        {/* Not accessible themselves: VoiceOver cannot reach anything inside an accessible parent. */}
+        <Pressable
+          accessible={false}
+          className="flex-1 items-center justify-center bg-black/60"
+          onPress={close}
+        >
           <Pressable
+            accessible={false}
             className="bg-surface border-border w-4/5 max-w-sm overflow-hidden rounded-xl border"
             onPress={(e) => e.stopPropagation()}
           >
@@ -98,7 +104,7 @@ export function TerminateSessionDialog({
             <View className="border-border flex-row border-t">
               <Pressable
                 accessibilityRole="button"
-                className="min-h-11 flex-1 items-center justify-center"
+                className="min-h-12 flex-1 items-center justify-center active:opacity-70"
                 onPress={close}
                 disabled={terminate.isPending}
               >
@@ -110,7 +116,7 @@ export function TerminateSessionDialog({
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ disabled: terminate.isPending }}
-                className="min-h-11 flex-1 items-center justify-center"
+                className="min-h-12 flex-1 items-center justify-center active:opacity-70"
                 onPress={confirm}
                 disabled={terminate.isPending}
               >

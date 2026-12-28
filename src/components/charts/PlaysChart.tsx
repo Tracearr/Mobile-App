@@ -8,7 +8,7 @@ import { useAnimatedReaction } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { ACCENT_COLOR } from '../../lib/theme';
 import { useChartFont } from './useChartFont';
-import { ChartCard, PlaysReadout } from './ChartCard';
+import { ChartCard, PlaysReadout, usePlaysSummary } from './ChartCard';
 import { ChartCursor } from './ChartCursor';
 import { AXIS_COLORS } from './chartColors';
 import { COUNT_TICKS, countDomain, hasCounts, sumByDate } from './countAxis';
@@ -79,8 +79,13 @@ export function PlaysChart({ data, period = 'month', height = 200, isLoading }: 
   const activeDate = displayValue ? dates[displayValue.index] : undefined;
   const activeLabel = activeDate ? formatReadoutDate(activeDate, period) : '';
 
+  const summary = usePlaysSummary(counts, (index) => {
+    const date = dates[index];
+    return date ? formatReadoutDate(date, period) : '';
+  });
+
   return (
-    <ChartCard height={height} isLoading={isLoading} isEmpty={!hasCounts(counts)}>
+    <ChartCard height={height} isLoading={isLoading} isEmpty={!hasCounts(counts)} summary={summary}>
       <PlaysReadout
         color={ACCENT_COLOR}
         active={

@@ -8,6 +8,7 @@ import { ArrowRight, Video, AudioLines, Subtitles, Cpu, ChevronDown } from 'luci
 import { useTranslation } from '@tracearr/translations/mobile';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
+import { LG_HIT_SLOP } from '@/components/ui/button';
 import { cn, serverProfile } from '@/lib/utils';
 import { formatDuration } from '@/lib/dateFormat';
 import { colors, withAlpha, ACCENT_COLOR } from '@/lib/theme';
@@ -116,8 +117,22 @@ function ComparisonRow({
   const isDifferent =
     !!streamValue && sourceValue !== streamValue && sourceValue !== EMPTY && streamValue !== EMPTY;
 
+  const { t } = useTranslation(['mobile']);
+
   return (
-    <View className="flex-row items-center py-0.5">
+    <View
+      accessible
+      accessibilityLabel={
+        streamValue === undefined
+          ? `${label}, ${sourceValue}`
+          : [
+              label,
+              `${t('mobile:streamDetails.source', { defaultValue: 'Source' })} ${sourceValue}`,
+              `${t('mobile:streamDetails.stream', { defaultValue: 'Stream' })} ${streamValue}`,
+            ].join(', ')
+      }
+      className="flex-row items-center py-0.5"
+    >
       <Text className="text-muted-foreground w-20 text-[13px]">{label}</Text>
       <View className="flex-1">
         <Text
@@ -180,13 +195,13 @@ function SectionColumnLabels() {
     <View className="border-border mb-1 flex-row items-center border-b pb-1">
       <View className="w-20" />
       <View className="flex-1">
-        <Text className="text-muted-foreground text-[9px] font-medium tracking-wider uppercase">
+        <Text className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
           {t('mobile:streamDetails.source', { defaultValue: 'Source' })}
         </Text>
       </View>
       <View className="w-6" />
       <View className="flex-1">
-        <Text className="text-muted-foreground text-[9px] font-medium tracking-wider uppercase">
+        <Text className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
           {t('mobile:streamDetails.stream', { defaultValue: 'Stream' })}
         </Text>
       </View>
@@ -507,7 +522,8 @@ export function StreamDetailsPanel({
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ expanded: transcodeOpen }}
-            className="min-h-11 flex-row items-center justify-between py-2"
+            hitSlop={LG_HIT_SLOP}
+            className="min-h-11 flex-row items-center justify-between py-2 active:opacity-70"
             onPress={() => setTranscodeOpen(!transcodeOpen)}
           >
             <View className="flex-row items-center gap-2">

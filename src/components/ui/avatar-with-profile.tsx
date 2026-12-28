@@ -59,7 +59,7 @@ export function AvatarWithProfile({
           <Image source={{ uri: imageUrl }} style={{ width: size, height: size }} />
         ) : letterSize !== null ? (
           <Text
-            className="text-foreground font-semibold"
+            className="text-primary-foreground font-semibold"
             style={{ fontSize: letterSize, lineHeight: size }}
           >
             {profile.name[0]?.toUpperCase() ?? '?'}

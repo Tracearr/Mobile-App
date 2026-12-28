@@ -50,14 +50,14 @@ function Segment<T extends string>({ option, isSelected, fullWidth, onPress }: S
       className={cn(
         'min-h-9 items-center justify-center rounded-md px-3',
         fullWidth && 'flex-1',
-        isSelected && 'bg-card'
+        isSelected && 'bg-primary/15'
       )}
     >
       <Text
         numberOfLines={1}
         className={cn(
           'text-[13px] font-semibold',
-          isSelected ? 'text-foreground' : 'text-muted-foreground'
+          isSelected ? 'text-primary' : 'text-muted-foreground'
         )}
       >
         {option.label}

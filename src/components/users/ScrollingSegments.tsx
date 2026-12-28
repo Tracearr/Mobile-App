@@ -37,7 +37,13 @@ export function ScrollingSegments({
       {fits ? (
         control
       ) : (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          // Room for the segments' touch slop, which a scroll view clips at its own edge.
+          style={{ marginVertical: -8 }}
+          contentContainerStyle={{ paddingVertical: 8 }}
+        >
           {control}
         </ScrollView>
       )}

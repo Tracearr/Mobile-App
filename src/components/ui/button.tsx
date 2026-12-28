@@ -6,7 +6,7 @@ import { useFocusRing } from '@/hooks/useFocusRing';
 import { FocusRing } from './focus-ring';
 import { Text } from './text';
 
-const buttonVariants = cva('flex-row items-center justify-center rounded-md', {
+const buttonVariants = cva('flex-row items-center justify-center rounded-md active:opacity-70', {
   variants: {
     variant: {
       default: 'bg-primary',
@@ -61,11 +61,13 @@ interface ButtonProps extends PressableProps, VariantProps<typeof buttonVariants
 // and 35 dp. Each slop was checked at every integer dpi from 240 to 640, with
 // the height floored or rounded to a pixel and the slop truncated per side as
 // Android does, and reaches 48 dp at all of them. Other sites that size for
-// 48 dp refer here.
+// 48 dp refer here, and a min-h-11 control of any kind takes LG_HIT_SLOP.
+export const LG_HIT_SLOP = { top: 6, bottom: 6 } as const;
+
 const DEFAULT_HIT_SLOP = {
   default: { top: 8, bottom: 8 },
   sm: { top: 10, bottom: 10 },
-  lg: { top: 6, bottom: 6 },
+  lg: LG_HIT_SLOP,
   icon: { top: 8, bottom: 8, left: 8, right: 8 },
 } as const;
 

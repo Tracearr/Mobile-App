@@ -245,6 +245,10 @@ export function createApiClient(baseURL: string): AxiosInstance {
         setError(error.code === 'ECONNABORTED' ? 'Connection timed out' : 'Server unreachable');
       }
 
+      // Screens show error.message, so the reason Tracearr gave replaces axios's status line.
+      const reply = error.response?.data;
+      if (isTracearrError(reply) && reply.message) error.message = reply.message;
+
       return Promise.reject(error);
     }
   );

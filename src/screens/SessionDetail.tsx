@@ -42,6 +42,7 @@ import {
   safeParseDate,
 } from '@/lib/dateFormat';
 import { useDateConventions } from '@/lib/dateSettings';
+import { getMediaDisplay } from '@/lib/mediaDisplay';
 import { countryName } from '@/lib/regionNames';
 import { useMediaServer } from '@/providers/MediaServerProvider';
 import { useAuthStateStore } from '@/lib/authStateStore';
@@ -66,12 +67,7 @@ import { AvatarWithProfile } from '@/components/ui/avatar-with-profile';
 import { StreamDetailsPanel } from '@/components/session';
 import { QualityBadge } from '@/components/sessions/QualityBadge';
 import { TerminateSessionDialog } from '@/components/sessions';
-import {
-  formatEpisodeLabel,
-  type SessionWithDetails,
-  type SessionState,
-  type MediaType,
-} from '@tracearr/shared';
+import { type SessionWithDetails, type SessionState, type MediaType } from '@tracearr/shared';
 import { useTranslation } from '@tracearr/translations/mobile';
 
 const POSTER_WIDTH = 56;
@@ -115,32 +111,6 @@ function getProgress(session: SessionWithDetails): number | null {
   return Math.min(100, Math.round((progress / session.totalDurationMs) * 100));
 }
 
-// Get media title formatted
-function getMediaTitle(session: SessionWithDetails): { primary: string; secondary?: string } {
-  if (session.mediaType === 'episode' && session.grandparentTitle) {
-    const epNum = formatEpisodeLabel(session.seasonNumber, session.episodeNumber, {
-      spaced: true,
-    });
-    return {
-      primary: session.grandparentTitle,
-      secondary: epNum ? `${epNum} · ${session.mediaTitle}` : session.mediaTitle,
-    };
-  }
-  if (session.mediaType === 'track') {
-    const parts: string[] = [];
-    if (session.artistName) parts.push(session.artistName);
-    if (session.albumName) parts.push(session.albumName);
-    return {
-      primary: session.mediaTitle,
-      secondary: parts.length > 0 ? parts.join(' · ') : undefined,
-    };
-  }
-  return {
-    primary: session.mediaTitle,
-    secondary: session.year ? `${session.year}` : undefined,
-  };
-}
-
 // Format transcode reason codes into human-friendly labels
 function formatReason(reason: string): string {
   return reason
@@ -182,7 +152,11 @@ function InfoRow({
   mono?: boolean;
 }) {
   return (
-    <View className="flex-row items-center justify-between">
+    <View
+      accessible
+      accessibilityLabel={[label, value, subValue].filter(Boolean).join(', ')}
+      className="flex-row items-center justify-between"
+    >
       <Text className="text-muted-foreground text-[13px]">{label}</Text>
       <View className="flex-1 flex-row items-center justify-end gap-1">
         <Text
@@ -274,7 +248,7 @@ export function SessionDetail({
   const mediaConfig = MEDIA_CONFIG[session.mediaType];
   const MediaIcon = mediaConfig.icon;
   const StateIcon = stateConfig.icon;
-  const title = getMediaTitle(session);
+  const title = getMediaDisplay(session);
   const progress = getProgress(session);
 
   // /sessions/:id answers a live stream from the poller cache, which carries
@@ -383,13 +357,17 @@ export function SessionDetail({
               </View>
               <View className="flex-row items-center gap-1">
                 <Text className="text-foreground flex-1 text-[15px] font-medium" numberOfLines={2}>
-                  {title.primary}
+                  {title.title}
                 </Text>
-                {session.watched && <Eye size={14} color={colors.success} />}
+                {session.watched && (
+                  <View accessible accessibilityLabel={t('common:playback.watched')}>
+                    <Eye size={14} color={colors.success} />
+                  </View>
+                )}
               </View>
-              {title.secondary ? (
+              {title.subtitle ? (
                 <Text className="text-muted-foreground mt-0.5 text-[13px]" numberOfLines={1}>
-                  {title.secondary}
+                  {title.subtitle}
                 </Text>
               ) : null}
               {progress !== null && (
@@ -400,7 +378,9 @@ export function SessionDetail({
                       style={{ width: `${progress}%` }}
                     />
                   </View>
-                  <Text className="text-muted-foreground w-8 text-[11px]">{progress}%</Text>
+                  <Text className="text-muted-foreground min-w-9 text-right text-[11px]">
+                    {progress}%
+                  </Text>
                 </View>
               )}
             </View>
@@ -597,7 +577,7 @@ export function SessionDetail({
         visible={terminateModalVisible ?? (askToStop && canTerminate && !isOffline && !stopRefused)}
         onClose={() => setTerminateModalVisible(false)}
         sessionId={id}
-        mediaTitle={title.primary}
+        mediaTitle={title.title}
         name={displayName}
         onTerminated={onBack}
       />

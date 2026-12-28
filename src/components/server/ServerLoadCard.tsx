@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 import { formatPercent, useTranslation } from '@tracearr/translations/mobile';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
+import { ServerEdge } from '@/components/server/ServerEdge';
 import { ServerTag } from '@/components/server/ServerTag';
 import type { ServerLiveStatsResult } from '@/hooks/useServerLiveStats';
 import { formatBitsPerSecond, sparklinePath } from '@/lib/liveStatsWindow';
@@ -137,7 +138,7 @@ export function ServerLoadCard({
     summary = t('common:errors.failedToLoad', {
       item: t('mobile:resources.item', { defaultValue: 'resource data' }),
     });
-    body = <Text className="text-destructive text-xs">{summary}</Text>;
+    body = <Text className="text-danger text-xs">{summary}</Text>;
   } else if (!latest) {
     summary = t('mobile:resources.noData', { defaultValue: 'No resource data' });
     body = <Text className="text-muted-foreground text-xs">{summary}</Text>;
@@ -190,14 +191,16 @@ export function ServerLoadCard({
   return (
     <Card
       padding="compact"
+      className="overflow-hidden"
       accessible
       accessibilityLabel={
         serverName ? [`${serverName}: ${summary}`, streams].filter(Boolean).join(', ') : summary
       }
     >
+      <ServerEdge color={serverColor} />
       {serverName ? (
         <View className="mb-2 flex-row items-center justify-between gap-2">
-          <ServerTag name={serverName} color={serverColor} size="md" />
+          <ServerTag name={serverName} size="md" />
           {streamCount ? (
             <View className="flex-row items-center gap-1">
               <Play size={10} color={colors.text.muted.dark} fill={colors.text.muted.dark} />

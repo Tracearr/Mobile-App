@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View, Pressable, ActivityIndicator } from 'react-native';
 import { Image } from 'expo-image';
 import { Play, Clock, Tv, Globe, Film, Music } from 'lucide-react-native';
-import { formatEpisodeLabel, type ProfileFilterOption, type Session } from '@tracearr/shared';
+import type { ProfileFilterOption, Session } from '@tracearr/shared';
 import { useTranslation } from '@tracearr/translations/mobile';
 import { api, type UserDetailScope } from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
@@ -12,8 +12,10 @@ import { Badge } from '@/components/ui/badge';
 import { ErrorState } from '@/components/ui/error-state';
 import { ServerTag } from '@/components/server/ServerTag';
 import { useMediaServer } from '@/providers/MediaServerProvider';
-import { formatDuration } from '@/lib/dateFormat';
+import { formatDuration, formatListTimestamp } from '@/lib/dateFormat';
+import { useDateConventions } from '@/lib/dateSettings';
 import { countryName } from '@/lib/regionNames';
+import { getMediaDisplay } from '@/lib/mediaDisplay';
 import { ACCENT_COLOR, colors } from '@/lib/theme';
 import { sessionProfileLabel } from '@/lib/profiles';
 import { useProfileLabels } from '@/hooks/useProfileLabels';
@@ -31,17 +33,6 @@ function mediaIcon(mediaType: Session['mediaType']) {
   return Film;
 }
 
-function sessionTitle(session: Session): { primary: string; secondary: string | null } {
-  if (session.mediaType === 'episode' && session.grandparentTitle) {
-    const episode = formatEpisodeLabel(session.seasonNumber, session.episodeNumber);
-    return {
-      primary: session.grandparentTitle,
-      secondary: episode ? `${episode} · ${session.mediaTitle}` : session.mediaTitle,
-    };
-  }
-  return { primary: session.mediaTitle, secondary: null };
-}
-
 function SessionRow({
   session,
   isFirst,
@@ -56,6 +47,7 @@ function SessionRow({
   profile: string | null;
   onPress: () => void;
 }) {
+  useDateConventions();
   const { t } = useTranslation(['common', 'pages']);
   const getImageUrl = useImageUrl();
   const { serverColor } = useMediaServer();
@@ -66,7 +58,7 @@ function SessionRow({
     height: 60,
   });
   const MediaIcon = mediaIcon(session.mediaType);
-  const title = sessionTitle(session);
+  const title = getMediaDisplay(session);
   const locationText = [session.geoCity, session.geoCountry && countryName(session.geoCountry)]
     .filter(Boolean)
     .join(', ');
@@ -104,10 +96,10 @@ function SessionRow({
           <View className="mb-1 flex-row items-start justify-between">
             <View className="mr-2 flex-1">
               <Text className="text-sm font-medium" numberOfLines={1}>
-                {title.primary}
+                {title.title}
               </Text>
               <Text className="text-muted-foreground text-xs" numberOfLines={1}>
-                {title.secondary ?? t(mediaTypeLabelKey(session.mediaType))}
+                {title.subtitle ?? t(mediaTypeLabelKey(session.mediaType))}
               </Text>
             </View>
             <Badge variant={state.variant}>{state.label}</Badge>
@@ -121,7 +113,7 @@ function SessionRow({
             <View className="flex-row items-center gap-1">
               <Clock size={12} color={colors.text.muted.dark} />
               <Text className="text-muted-foreground text-xs">
-                {formatDuration(session.durationMs, { style: 'precise' })}
+                {`${formatListTimestamp(session.startedAt)} · ${formatDuration(session.durationMs)}`}
               </Text>
             </View>
             <View className="flex-row items-center gap-1">

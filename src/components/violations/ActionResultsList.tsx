@@ -1,6 +1,9 @@
 import { View } from 'react-native';
 import { CheckCircle, XCircle, SkipForward } from 'lucide-react-native';
+import { useTranslation } from '@tracearr/translations/mobile';
 import { Text } from '@/components/ui/text';
+import { useTranslate } from '@/components/automations/useTranslate';
+import { actionLabel } from '@/lib/automations';
 import { colors } from '@/lib/theme';
 import type { ActionResult } from '@tracearr/shared';
 
@@ -13,12 +16,32 @@ interface ActionResultsListProps {
  * Shows success/failure/skipped status for each action. The caller supplies the heading.
  */
 export function ActionResultsList({ results }: ActionResultsListProps) {
+  const { t } = useTranslation(['common', 'mobile']);
+  const translate = useTranslate();
   if (results.length === 0) return null;
+
+  const outcome = (result: ActionResult) =>
+    result.skipped
+      ? t('mobile:a11y.actionSkipped', { defaultValue: 'Skipped' })
+      : result.success
+        ? t('mobile:a11y.actionSucceeded', { defaultValue: 'Succeeded' })
+        : t('mobile:a11y.actionFailed', { defaultValue: 'Failed' });
 
   return (
     <View className="gap-1.5">
       {results.map((result, index) => (
-        <View key={index} className="flex-row flex-wrap items-center gap-2">
+        <View
+          key={index}
+          accessible
+          accessibilityLabel={[
+            actionLabel(result.actionType, translate),
+            outcome(result),
+            result.skipped ? result.skipReason : result.success ? null : result.errorMessage,
+          ]
+            .filter(Boolean)
+            .join(', ')}
+          className="flex-row flex-wrap items-center gap-2"
+        >
           {result.skipped ? (
             <SkipForward size={16} color={colors.icon.default} />
           ) : result.success ? (
@@ -26,7 +49,7 @@ export function ActionResultsList({ results }: ActionResultsListProps) {
           ) : (
             <XCircle size={16} color={colors.danger} />
           )}
-          <Text className="text-sm capitalize">{result.actionType.replace(/_/g, ' ')}</Text>
+          <Text className="text-sm">{actionLabel(result.actionType, translate)}</Text>
           {result.skipped && result.skipReason && (
             <Text className="text-muted-foreground text-xs">({result.skipReason})</Text>
           )}

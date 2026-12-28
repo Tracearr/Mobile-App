@@ -3,8 +3,9 @@
  * Mobile-optimized design with time range picker, search, and filter button
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Pressable, TextInput } from 'react-native';
-import { Search, X, SlidersHorizontal } from 'lucide-react-native';
+import { View, Pressable } from 'react-native';
+import { SlidersHorizontal } from 'lucide-react-native';
+import { SearchField } from '@/components/ui/search-field';
 import { Text } from '@/components/ui/text';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { SQUARE_BUTTON_HIT_SLOP } from '@/components/users/UserListControls';
@@ -109,31 +110,12 @@ export function HistoryFilters({
       <TimeRangePicker value={period} onChange={onPeriodChange} />
 
       <View className="flex-row gap-2">
-        <View className="border-border bg-card h-11 flex-1 flex-row items-center rounded-lg border px-2">
-          <Search size={16} color={colors.text.muted.dark} className="mr-1" />
-          <TextInput
-            className="text-foreground flex-1 py-0 text-sm"
-            placeholder={t('common:search.searchTitles')}
-            placeholderTextColor={colors.text.muted.dark}
-            accessibilityLabel={t('common:actions.search')}
-            value={localSearch}
-            onChangeText={setLocalSearch}
-            autoCapitalize="none"
-            autoCorrect={false}
-            returnKeyType="search"
-          />
-          {localSearch.length > 0 && (
-            <Pressable
-              onPress={handleClearSearch}
-              accessibilityRole="button"
-              accessibilityLabel={t('common:filters.clearSearch')}
-              hitSlop={11}
-              className="p-1"
-            >
-              <X size={14} color={colors.text.muted.dark} />
-            </Pressable>
-          )}
-        </View>
+        <SearchField
+          value={localSearch}
+          onChange={setLocalSearch}
+          onClear={handleClearSearch}
+          placeholder={t('common:search.searchTitles')}
+        />
 
         <Pressable
           onPress={onFilterPress}

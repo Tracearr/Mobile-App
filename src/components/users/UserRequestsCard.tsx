@@ -7,6 +7,7 @@ import { useUserRequests } from '@/hooks';
 import type { UserDetailScope } from '@/lib/api';
 import { pageMetaOf } from '@/lib/listPage';
 import { Text } from '@/components/ui/text';
+import { LG_HIT_SLOP } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { AvatarWithProfile } from '@/components/ui/avatar-with-profile';
 import { ErrorState } from '@/components/ui/error-state';
@@ -219,6 +220,7 @@ export function UserRequestsCard({ userId, scope }: UserRequestsCardProps) {
           accessibilityRole="button"
           accessibilityState={{ expanded }}
           onPress={() => setExpanded((value) => !value)}
+          hitSlop={LG_HIT_SLOP}
           className="min-h-11 items-center justify-center active:opacity-70"
         >
           <Text className="text-primary text-xs font-medium">

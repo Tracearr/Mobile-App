@@ -29,6 +29,7 @@ import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import { AvatarWithProfile } from '@/components/ui/avatar-with-profile';
+import { ServerEdge } from '@/components/server/ServerEdge';
 import { ServerTag } from '@/components/server/ServerTag';
 import { useImageUrl } from '@/hooks/useImageUrl';
 import { useEstimatedProgress } from '@/hooks/useEstimatedProgress';
@@ -38,9 +39,10 @@ import { useMediaServer } from '@/providers/MediaServerProvider';
 import { haptics } from '@/lib/haptics';
 import { ACCENT_COLOR, colors, spacing } from '@/lib/theme';
 import { formatDuration } from '@/lib/dateFormat';
+import { getMediaDisplay } from '@/lib/mediaDisplay';
 import { countryName } from '@/lib/regionNames';
 import { getBufferedPercent } from '@/lib/utils';
-import { formatEpisodeLabel, type ActiveSession } from '@tracearr/shared';
+import type { ActiveSession } from '@tracearr/shared';
 import { QualityBadge } from './QualityBadge';
 import { TerminateSessionDialog } from './TerminateSessionDialog';
 
@@ -51,26 +53,6 @@ interface NowPlayingCardProps {
   onPress?: (session: ActiveSession) => void;
   isMultiServer?: boolean;
   serverColor?: string | null;
-}
-
-/**
- * Get display title for media (handles TV shows vs movies)
- */
-function getMediaDisplay(session: ActiveSession): { title: string; subtitle: string | null } {
-  if (session.mediaType === 'episode' && session.grandparentTitle) {
-    // TV Show episode
-    const episodeInfo =
-      formatEpisodeLabel(session.seasonNumber, session.episodeNumber, { spaced: true }) ?? '';
-    return {
-      title: session.grandparentTitle,
-      subtitle: episodeInfo ? `${episodeInfo} · ${session.mediaTitle}` : session.mediaTitle,
-    };
-  }
-  // Movie or music
-  return {
-    title: session.mediaTitle,
-    subtitle: session.year ? `${session.year}` : null,
-  };
 }
 
 /**
@@ -179,7 +161,6 @@ export function NowPlayingCard({
   const isPaused = session.state === 'paused';
   const isLive = session.mediaType === 'live';
   const bufferedPercent = getBufferedPercent(session);
-  const progressColor = isMultiServer && serverColor ? serverColor : ACCENT_COLOR;
   const displayName =
     session.user?.identityName ?? session.user?.username ?? t('common:labels.unknown');
   const userThumbUrl = session.user?.thumbUrl || null;
@@ -295,14 +276,24 @@ export function NowPlayingCard({
             {/* Footer - server name (multi-server) and/or location */}
             {(isMultiServer || location) && (
               <View className="flex-row items-center gap-1">
-                {isMultiServer && <ServerTag name={session.server.name} color={serverColor} />}
+                {isMultiServer && location && <ServerTag name={session.server.name} />}
+                {isMultiServer && !location && (
+                  // Alone in the row the tag keeps the cut it was drawn with mid-fold on an
+                  // iPhone Duo, so here the name gets the full width.
+                  <Text className="text-muted-foreground flex-1 text-[10px]" numberOfLines={1}>
+                    {session.server.name}
+                  </Text>
+                )}
                 {isMultiServer && location && (
                   <Text className="text-muted-foreground text-[10px]">·</Text>
                 )}
                 {location && (
                   <View className="flex-row items-center gap-0.5" style={{ flexShrink: 1 }}>
                     <MapPin size={9} color={colors.text.muted.dark} />
-                    <Text className="text-muted-foreground text-[10px]" numberOfLines={1}>
+                    <Text
+                      className="text-muted-foreground flex-shrink text-[10px]"
+                      numberOfLines={1}
+                    >
                       {location}
                     </Text>
                   </View>
@@ -320,7 +311,7 @@ export function NowPlayingCard({
                 className="absolute inset-y-0 left-0"
                 style={{
                   width: `${bufferedPercent}%`,
-                  backgroundColor: progressColor,
+                  backgroundColor: ACCENT_COLOR,
                   opacity: 0.4,
                 }}
               />
@@ -330,7 +321,7 @@ export function NowPlayingCard({
               style={{
                 height: '100%',
                 width: `${isLive ? 100 : progressPercent}%`,
-                backgroundColor: progressColor,
+                backgroundColor: ACCENT_COLOR,
               }}
             />
           </View>
@@ -355,6 +346,8 @@ export function NowPlayingCard({
         </View>
       </Pressable>
 
+      {isMultiServer && <ServerEdge color={serverColor} />}
+
       {/* A sibling of the card's Pressable: VoiceOver cannot reach a button nested in another. */}
       {session.canTerminate && (
         <>
@@ -363,7 +356,7 @@ export function NowPlayingCard({
             accessibilityLabel={
               stopRefused
                 ? t('settings:servers.cannotStopStreams')
-                : t('pages:terminateStream.title')
+                : `${t('pages:terminateStream.title')}, ${displayName}`
             }
             accessibilityState={{ disabled: isOffline || stopRefused }}
             disabled={isOffline || stopRefused}

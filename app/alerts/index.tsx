@@ -58,14 +58,8 @@ const PAGE_SIZE = 50;
 type SeverityFilter = ViolationSeverity | 'all';
 type StatusFilter = 'all' | 'pending' | 'acknowledged';
 
-function RuleIcon({ ruleType }: { ruleType: string | null | undefined }) {
-  const IconComponent = ruleIcon(ruleType);
-  return (
-    <View className="bg-surface h-8 w-8 items-center justify-center rounded-lg">
-      <IconComponent size={16} color={ACCENT_COLOR} />
-    </View>
-  );
-}
+// min-h-9 is 31.5 dp (see button.tsx on rem and the dpi sweep).
+const ACKNOWLEDGE_HIT_SLOP = { top: 10, bottom: 10 };
 
 export function ViolationCard({
   violation,
@@ -88,54 +82,55 @@ export function ViolationCard({
   const displayName = violation.user.identityName ?? violation.user.username;
   const ruleName = violation.rule.name || t('common:labels.unknown');
   const timeAgo = safeFormatDistanceToNow(violation.createdAt, t('common:labels.unknown'));
-  const avatarSize = isTablet ? 48 : 40;
+  const description = violationDescription(violation, unitSystem);
+  const severity = t(`common:severity.${violation.severity}`);
+  const RuleIcon = ruleIcon(violation.rule.type);
 
   return (
-    <Card className={cn('mb-3', selected && 'border-primary bg-primary/10')}>
+    <Card padding="compact" className={cn('mb-3', selected && 'border-primary bg-primary/10')}>
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={`${displayName}, ${ruleName}, ${t(`common:severity.${violation.severity}`)}, ${timeAgo}`}
+        accessibilityState={{ selected }}
+        accessibilityLabel={[displayName, ruleName, description, severity, timeAgo].join(', ')}
         className="active:opacity-80"
       >
-        <View className="mb-3 flex-row items-start justify-between">
-          <View className="flex-1 flex-row items-center gap-2.5">
-            <UserAvatar
-              thumbUrl={violation.user.thumbUrl}
-              serverId={violation.user.serverId}
-              name={displayName}
-              size={avatarSize}
-            />
-            <View className="flex-1">
-              <Text className="text-base font-semibold" numberOfLines={1}>
-                {displayName}
-              </Text>
-              <Text className="text-muted-foreground text-xs">{timeAgo}</Text>
-            </View>
+        <View className="flex-row items-center gap-2.5">
+          <UserAvatar
+            thumbUrl={violation.user.thumbUrl}
+            serverId={violation.user.serverId}
+            name={displayName}
+            size={isTablet ? 40 : 36}
+          />
+          <View className="flex-1">
+            <Text className="text-base font-semibold" numberOfLines={1}>
+              {displayName}
+            </Text>
+            <Text className="text-muted-foreground text-xs">{timeAgo}</Text>
           </View>
-          <View className="flex-row items-center gap-2">
-            <SeverityBadge severity={violation.severity} />
-            <ChevronRight size={16} color={colors.icon.default} />
-          </View>
+          <SeverityBadge severity={violation.severity} />
+          <ChevronRight size={16} color={colors.icon.default} />
         </View>
 
-        <View className="mb-3 flex-row items-start gap-3">
-          <RuleIcon ruleType={violation.rule.type} />
-          <View className="flex-1">
-            <Text className="text-primary mb-1 text-sm font-medium">{ruleName}</Text>
-            <Text className="text-muted-foreground text-sm leading-5" numberOfLines={2}>
-              {violationDescription(violation, unitSystem)}
-            </Text>
-          </View>
+        <View className="mt-2.5 flex-row items-center gap-1.5">
+          <RuleIcon size={14} color={ACCENT_COLOR} />
+          <Text className="text-primary flex-1 text-sm font-medium" numberOfLines={1}>
+            {ruleName}
+          </Text>
         </View>
+        <Text className="text-muted-foreground mt-0.5 text-sm" numberOfLines={2}>
+          {description}
+        </Text>
       </Pressable>
 
       {!violation.acknowledgedAt ? (
         <Pressable
-          className="bg-primary/15 min-h-11 flex-row items-center justify-center gap-2 rounded-lg active:opacity-70"
+          className="bg-primary/15 mt-2.5 min-h-9 flex-row items-center justify-center gap-2 rounded-lg active:opacity-70"
+          hitSlop={ACKNOWLEDGE_HIT_SLOP}
           onPress={onAcknowledge}
           disabled={isAcknowledging}
           accessibilityRole="button"
+          accessibilityLabel={`${t('common:actions.acknowledge')}, ${displayName}, ${ruleName}`}
           accessibilityState={{ disabled: isAcknowledging, busy: isAcknowledging }}
         >
           {isAcknowledging ? (
@@ -148,9 +143,11 @@ export function ViolationCard({
           </Text>
         </Pressable>
       ) : (
-        <View className="bg-success/10 min-h-11 flex-row items-center justify-center gap-2 rounded-lg">
-          <Check size={16} color={colors.success} />
-          <Text className="text-success text-sm">{t('common:states.acknowledged')}</Text>
+        <View className="mt-2 flex-row items-center gap-1.5">
+          <Check size={14} color={colors.success} />
+          <Text className="text-success text-xs font-medium">
+            {t('common:states.acknowledged')}
+          </Text>
         </View>
       )}
     </Card>
@@ -371,7 +368,7 @@ export default function AlertsScreen() {
       refreshControl={<RefreshControl key={controlKey} {...refreshControlProps} />}
       ListHeaderComponent={
         <View
-          className="mb-4 gap-3"
+          className="mb-3 gap-2"
           style={{ width: '100%', maxWidth: layout.secondaryMaxWidth, alignSelf: 'flex-start' }}
         >
           <View className="min-h-9 flex-row items-center justify-between gap-2">
@@ -410,35 +407,24 @@ export default function AlertsScreen() {
             )}
           </View>
 
-          <View className="gap-1.5">
-            <Text className="text-muted-foreground text-xs font-medium">
-              {t('common:labels.severity')}
-            </Text>
-            <SegmentedControl
-              options={severityOptions}
-              value={severityFilter}
-              onChange={(value) => {
-                haptics.selection();
-                setSeverityFilter(value);
-              }}
-              accessibilityLabel={t('common:labels.severity')}
-            />
-          </View>
-
-          <View className="gap-1.5">
-            <Text className="text-muted-foreground text-xs font-medium">
-              {t('common:labels.status')}
-            </Text>
-            <SegmentedControl
-              options={statusOptions}
-              value={statusFilter}
-              onChange={(value) => {
-                haptics.selection();
-                setStatusFilter(value);
-              }}
-              accessibilityLabel={t('common:labels.status')}
-            />
-          </View>
+          <SegmentedControl
+            options={severityOptions}
+            value={severityFilter}
+            onChange={(value) => {
+              haptics.selection();
+              setSeverityFilter(value);
+            }}
+            accessibilityLabel={t('common:labels.severity')}
+          />
+          <SegmentedControl
+            options={statusOptions}
+            value={statusFilter}
+            onChange={(value) => {
+              haptics.selection();
+              setStatusFilter(value);
+            }}
+            accessibilityLabel={t('common:labels.status')}
+          />
         </View>
       }
       ListFooterComponent={

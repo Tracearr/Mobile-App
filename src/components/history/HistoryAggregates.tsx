@@ -38,7 +38,13 @@ function StatItem({ icon: Icon, label, value, isLoading }: StatItemProps) {
     >
       <View className="flex-row items-center gap-1">
         <Icon size={12} color={ACCENT_COLOR} />
-        <Text numberOfLines={1} className="text-sm font-semibold">
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+          className="flex-shrink text-sm font-semibold"
+          style={{ fontVariant: ['tabular-nums'] }}
+        >
           {isLoading ? '-' : value}
         </Text>
       </View>

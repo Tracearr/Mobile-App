@@ -47,7 +47,12 @@ export function UserListItem({
       : null;
 
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" className="active:opacity-70">
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      className="active:opacity-70"
+    >
       <Card
         padding="compact"
         className={cn(

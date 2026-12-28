@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { CheckCircle2, XCircle } from 'lucide-react-native';
+import { CircleAlert, CircleMinus } from 'lucide-react-native';
 import {
   CONDITION_FIELD_LABELS,
   OPERATOR_LABELS,
@@ -38,7 +38,7 @@ function ConditionRow({
   unitSystem: UnitSystem;
   userNames: Record<string, string>;
 }) {
-  const { t } = useTranslation(['pages', 'common']);
+  const { t } = useTranslation(['pages', 'common', 'mobile']);
   const { field, operator, threshold, actual, matched, relatedSessionIds } = condition;
   const isUser = field === 'user_id';
 
@@ -65,12 +65,22 @@ function ConditionRow({
       : `${display(actual)}${unitSuffix}`;
 
   return (
-    <View className="flex-row items-start gap-3 py-2">
+    <View
+      accessible
+      accessibilityLabel={[
+        `${label} ${operatorText} ${display(threshold)}${unitSuffix}`,
+        `${t('pages:violations.detail.actual')} ${actualText}`,
+        matched
+          ? t('mobile:a11y.conditionMatched', { defaultValue: 'Matched' })
+          : t('mobile:a11y.conditionNotMatched', { defaultValue: 'Not matched' }),
+      ].join(', ')}
+      className="flex-row items-start gap-3 py-2"
+    >
       <View className="mt-0.5">
         {matched ? (
-          <CheckCircle2 size={16} color={colors.danger} />
+          <CircleAlert size={16} color={colors.danger} />
         ) : (
-          <XCircle size={16} color={colors.icon.default} />
+          <CircleMinus size={16} color={colors.icon.default} />
         )}
       </View>
       <View className="flex-1">
@@ -111,7 +121,7 @@ export function EvidenceList({ groups, unitSystem, userNames }: EvidenceListProp
             <Text className="flex-shrink text-sm font-semibold">
               {t('pages:violations.detail.conditionGroup', { index: group.groupIndex + 1 })}
             </Text>
-            <Badge variant={group.matched ? 'destructive' : 'secondary'}>
+            <Badge variant={group.matched ? 'danger' : 'secondary'}>
               {t('pages:violations.detail.matched', {
                 matched: group.conditions.filter((c) => c.matched).length,
                 total: group.conditions.length,

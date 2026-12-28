@@ -83,7 +83,7 @@ export function HeaderRight() {
             >
               <Text
                 maxFontSizeMultiplier={1.5}
-                style={{ fontSize: 10, fontWeight: '700', color: colors.text.primary.dark }}
+                style={{ fontSize: 10, fontWeight: '700', color: colors.background.dark }}
               >
                 {displayCount}
               </Text>

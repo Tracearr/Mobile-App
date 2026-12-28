@@ -22,7 +22,7 @@ interface RunRowProps {
 
 function DetailLine({ label, value }: { label: string; value: string }) {
   return (
-    <View className="flex-row gap-3">
+    <View accessible accessibilityLabel={`${label}, ${value}`} className="flex-row gap-3">
       <Text className="text-muted-foreground w-24 text-xs">{label}</Text>
       <Text className="flex-1 text-xs">{value}</Text>
     </View>
@@ -43,19 +43,23 @@ export function RunRow({ run, automation }: RunRowProps) {
   const Chevron = expanded ? ChevronUp : ChevronDown;
 
   return (
-    <Pressable
-      onPress={() => setExpanded(!expanded)}
-      accessibilityRole="button"
-      accessibilityState={{ expanded }}
-      accessibilityLabel={[
-        run.automationName,
-        t(`pages:automations.activity.outcomes.${run.outcome}`),
-        when,
-        summary,
-      ].join(', ')}
-      className="active:opacity-80"
-    >
-      <Card className="mb-3">
+    <Card className="mb-3">
+      <Pressable
+        onPress={() => setExpanded(!expanded)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+        accessibilityLabel={[
+          run.automationName,
+          t(`pages:automations.activity.outcomes.${run.outcome}`),
+          when,
+          summary,
+          who,
+          where,
+        ]
+          .filter(Boolean)
+          .join(', ')}
+        className="active:opacity-80"
+      >
         <View className="flex-row items-center justify-between gap-2">
           <RunOutcome outcome={run.outcome} />
           <View className="flex-row items-center gap-1.5">
@@ -78,36 +82,36 @@ export function RunRow({ run, automation }: RunRowProps) {
             {[who, where].filter(Boolean).join(' · ')}
           </Text>
         ) : null}
+      </Pressable>
 
-        {expanded ? (
-          <View className="border-border mt-3 gap-2 border-t pt-3">
-            <View className="flex-row flex-wrap items-center gap-1.5">
-              <AutomationKindBadge kind={run.kind} />
-              {run.severity ? <SeverityBadge severity={run.severity} /> : null}
-            </View>
-            {automation ? (
-              <DetailLine
-                label={t('pages:automations.filters.trigger')}
-                value={triggerSummary(automation.triggers, translate)}
-              />
-            ) : null}
-            {who ? <DetailLine label={t('pages:automations.activity.who')} value={who} /> : null}
-            {where ? (
-              <DetailLine label={t('pages:automations.activity.where')} value={where} />
-            ) : null}
-            <DetailLine
-              label={t('pages:automations.activity.started')}
-              value={safeFormatDate(run.startedAt, FULL_DATE_TIME_OPTIONS, unknown)}
-            />
-            {run.finishedAt ? (
-              <DetailLine
-                label={t('pages:automations.activity.finished')}
-                value={safeFormatDate(run.finishedAt, FULL_DATE_TIME_OPTIONS, unknown)}
-              />
-            ) : null}
+      {expanded ? (
+        <View className="border-border mt-3 gap-2 border-t pt-3">
+          <View className="flex-row flex-wrap items-center gap-1.5">
+            <AutomationKindBadge kind={run.kind} />
+            {run.severity ? <SeverityBadge severity={run.severity} /> : null}
           </View>
-        ) : null}
-      </Card>
-    </Pressable>
+          {automation ? (
+            <DetailLine
+              label={t('pages:automations.filters.trigger')}
+              value={triggerSummary(automation.triggers, translate)}
+            />
+          ) : null}
+          {who ? <DetailLine label={t('pages:automations.activity.who')} value={who} /> : null}
+          {where ? (
+            <DetailLine label={t('pages:automations.activity.where')} value={where} />
+          ) : null}
+          <DetailLine
+            label={t('pages:automations.activity.started')}
+            value={safeFormatDate(run.startedAt, FULL_DATE_TIME_OPTIONS, unknown)}
+          />
+          {run.finishedAt ? (
+            <DetailLine
+              label={t('pages:automations.activity.finished')}
+              value={safeFormatDate(run.finishedAt, FULL_DATE_TIME_OPTIONS, unknown)}
+            />
+          ) : null}
+        </View>
+      ) : null}
+    </Card>
   );
 }

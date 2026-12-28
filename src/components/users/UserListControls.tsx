@@ -1,7 +1,8 @@
-import { View, Pressable, TextInput } from 'react-native';
-import { Search, X, ArrowDownWideNarrow, ArrowUpNarrowWide } from 'lucide-react-native';
+import { View, Pressable } from 'react-native';
+import { ArrowDownWideNarrow, ArrowUpNarrowWide } from 'lucide-react-native';
 import type { UserSortField } from '@tracearr/shared';
 import { useTranslation } from '@tracearr/translations/mobile';
+import { SearchField } from '@/components/ui/search-field';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { colors, layout } from '@/lib/theme';
 import { haptics } from '@/lib/haptics';
@@ -61,31 +62,12 @@ export function UserListControls({
       />
 
       <View className="flex-row gap-2">
-        <View className="border-border bg-card h-11 flex-1 flex-row items-center rounded-lg border px-2">
-          <Search size={16} color={colors.text.muted.dark} className="mr-1" />
-          <TextInput
-            className="text-foreground flex-1 py-0 text-sm"
-            placeholder={t('common:search.searchUsers')}
-            placeholderTextColor={colors.text.muted.dark}
-            accessibilityLabel={t('common:actions.search')}
-            value={search}
-            onChangeText={onSearchChange}
-            autoCapitalize="none"
-            autoCorrect={false}
-            returnKeyType="search"
-          />
-          {search.length > 0 && (
-            <Pressable
-              onPress={() => onSearchChange('')}
-              accessibilityRole="button"
-              accessibilityLabel={t('common:filters.clearSearch')}
-              hitSlop={11}
-              className="p-1"
-            >
-              <X size={14} color={colors.text.muted.dark} />
-            </Pressable>
-          )}
-        </View>
+        <SearchField
+          value={search}
+          onChange={onSearchChange}
+          onClear={() => onSearchChange('')}
+          placeholder={t('common:search.searchUsers')}
+        />
 
         <Pressable
           onPress={() => {
