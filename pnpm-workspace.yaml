@@ -16,5 +16,6 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - '@tracearr/*'
 patchedDependencies:
+  expo-notifications@59.0.3: patches/expo-notifications@59.0.3.patch
   expo-widgets@59.0.6: patches/expo-widgets@59.0.6.patch
   react-native-quick-base64@3.0.3: patches/react-native-quick-base64@3.0.3.patch

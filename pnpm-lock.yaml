@@ -8,6 +8,7 @@ overrides:
   '@expo/metro-config>lightningcss': 1.30.1
 
 patchedDependencies:
+  expo-notifications@59.0.3: 914f41664fd82fe75c438fb4cf37e9aa3d906428b0adff6d8856ce845204b3e6
   expo-widgets@59.0.6: eca6b05f25f09d3ece5593f174992336de4614ebe18c60fece4b05208f2c9c2e
   react-native-quick-base64@3.0.3: 8df27ed1bc7711d7d1be3eefbf18aaeba5d2bf30bf254186ba828de68b57e342
 
@@ -110,7 +111,7 @@ importers:
         version: 59.0.0(expo@59.0.7)(react@19.3.0)
       expo-notifications:
         specifier: ~59.0.3
-        version: 59.0.3(expo@59.0.7)(react-native@0.89.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@7.1.2)
+        version: 59.0.3(patch_hash=914f41664fd82fe75c438fb4cf37e9aa3d906428b0adff6d8856ce845204b3e6)(expo@59.0.7)(react-native@0.89.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@7.1.2)
       expo-router:
         specifier: ~59.0.7
         version: 59.0.7(53268169bdd17d1d9099ae9207c8dff4)
@@ -8881,7 +8882,7 @@ snapshots:
       expo: 59.0.7(29f888beac4258bf2c5ce1e5ad45e0ed)
       react: 19.3.0
 
-  expo-notifications@59.0.3(expo@59.0.7)(react-native@0.89.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@7.1.2):
+  expo-notifications@59.0.3(patch_hash=914f41664fd82fe75c438fb4cf37e9aa3d906428b0adff6d8856ce845204b3e6)(expo@59.0.7)(react-native@0.89.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@7.1.2):
     dependencies:
       '@expo/image-utils': 0.13.1(supports-color@8.1.1)(typescript@7.1.2)
       badgin: 1.2.3

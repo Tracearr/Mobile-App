@@ -1,0 +1,14 @@
+diff --git a/android/src/main/java/expo/modules/notifications/service/delegates/ExpoHandlingDelegate.kt b/android/src/main/java/expo/modules/notifications/service/delegates/ExpoHandlingDelegate.kt
+index de409329e1e4d9e52ad3176ce3b7f52dba10b883..4905bf210c3a5150303a405d3fece7a5d30720dd 100644
+--- a/android/src/main/java/expo/modules/notifications/service/delegates/ExpoHandlingDelegate.kt
++++ b/android/src/main/java/expo/modules/notifications/service/delegates/ExpoHandlingDelegate.kt
+@@ -157,7 +157,8 @@ class ExpoHandlingDelegate(protected val context: Context) : HandlingDelegate {
+     // runTaskManagerTasks starts a headless React instance that races with the foreground app.
+     // The foreground TaskManager gets misclassified as headless (via isRunningInHeadlessMode),
+     // then wiped by invalidateAppRecord — breaking all subsequent background task execution.
+-    if (!isAppInForeground() && notificationResponse.actionIdentifier != NotificationResponse.DEFAULT_ACTION_IDENTIFIER) {
++    // A button that opens the app launches it the same way, so it is left out too.
++    if (!isAppInForeground() && !notificationResponse.action.opensAppToForeground() && notificationResponse.actionIdentifier != NotificationResponse.DEFAULT_ACTION_IDENTIFIER) {
+       FirebaseMessagingDelegate.runTaskManagerTasks(
+         context.applicationContext,
+         NotificationSerializer.toBundle(notificationResponse)
