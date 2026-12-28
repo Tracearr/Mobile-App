@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
-import { View, Pressable, Animated } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { LucideIcon } from 'lucide-react-native';
+import { useAnnouncement } from '@/hooks/useAnnouncement';
+import { useFloatingBottom } from '@/hooks/useFloatingBottom';
 import { colors, spacing, withAlpha } from '@/lib/theme';
 import { Text } from './text';
 
@@ -22,22 +23,13 @@ export interface BannerProps {
   action: { label: string; onPress: () => void };
 }
 
-/** Floats under the status bar, above every screen. Mount it only while it should show. */
+/** Floats above the tab bar, over every screen. Mount it only while it should show. */
 export function Banner({ tone, icon: Icon, message, numberOfLines, action }: BannerProps) {
   const insets = useSafeAreaInsets();
-  const [pulseAnim] = useState(() => new Animated.Value(1));
+  const bottom = useFloatingBottom();
   const toneStyle = TONES[tone];
 
-  useEffect(() => {
-    const pulse = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulseAnim, { toValue: 0.5, duration: 1000, useNativeDriver: true }),
-        Animated.timing(pulseAnim, { toValue: 1, duration: 1000, useNativeDriver: true }),
-      ])
-    );
-    pulse.start();
-    return () => pulse.stop();
-  }, [pulseAnim]);
+  useAnnouncement(message);
 
   return (
     <View
@@ -56,13 +48,11 @@ export function Banner({ tone, icon: Icon, message, numberOfLines, action }: Ban
         paddingHorizontal: 16,
         borderRadius: 6,
         zIndex: 1000,
-        top: insets.top + spacing.sm,
+        bottom,
       }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, flexShrink: 1 }}>
-        <Animated.View style={{ opacity: pulseAnim }}>
-          <Icon size={16} color={toneStyle.icon} />
-        </Animated.View>
+        <Icon size={16} color={toneStyle.icon} />
         <Text
           className={`${toneStyle.text} text-sm font-medium`}
           style={{ flexShrink: 1 }}
@@ -75,6 +65,7 @@ export function Banner({ tone, icon: Icon, message, numberOfLines, action }: Ban
         onPress={action.onPress}
         accessibilityRole="button"
         hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
+        className="active:opacity-70"
         style={{
           backgroundColor: withAlpha(colors.background.dark, '30'),
           paddingHorizontal: 12,

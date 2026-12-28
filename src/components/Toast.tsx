@@ -7,6 +7,8 @@ import { Animated } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check, AlertCircle, Info } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
+import { useAnnouncement } from '@/hooks/useAnnouncement';
+import { useFloatingBottom } from '@/hooks/useFloatingBottom';
 import { colors, spacing } from '../lib/theme';
 
 interface ToastProps {
@@ -19,7 +21,9 @@ interface ToastProps {
 
 export function Toast({ message, visible, onHide, duration = 2000, type = 'success' }: ToastProps) {
   const insets = useSafeAreaInsets();
-  const [fadeAnim] = useState(new Animated.Value(0));
+  const bottom = useFloatingBottom();
+  const [fadeAnim] = useState(() => new Animated.Value(0));
+  useAnnouncement(visible ? message : null);
 
   const hideCallback = useCallback(() => {
     onHide();
@@ -54,10 +58,12 @@ export function Toast({ message, visible, onHide, duration = 2000, type = 'succe
 
   return (
     <Animated.View
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
       style={{
         position: 'absolute',
-        left: 16,
-        right: 16,
+        left: insets.left + spacing.md,
+        right: insets.right + spacing.md,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
@@ -68,7 +74,7 @@ export function Toast({ message, visible, onHide, duration = 2000, type = 'succe
         zIndex: 1000,
         backgroundColor,
         opacity: fadeAnim,
-        top: insets.top + spacing.sm,
+        bottom,
       }}
     >
       <IconComponent size={16} color={colors.background.dark} />

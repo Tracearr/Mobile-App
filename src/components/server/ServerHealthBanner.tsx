@@ -56,7 +56,7 @@ export function ServerHealthBanner() {
       tone="destructive"
       icon={TriangleAlert}
       message={message}
-      numberOfLines={1}
+      numberOfLines={3}
       action={{
         label: t('common:actions.dismiss'),
         onPress: () => setDismissedIds(unhealthyServers.map((s) => s.serverId)),
