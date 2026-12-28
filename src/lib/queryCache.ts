@@ -10,13 +10,13 @@ type SavedQuery = DehydratedState['queries'][number];
 /**
  * Whether a query is kept on the phone for the next launch: what each tab opens on, and
  * nothing the user searched for or drilled into. History is left out, since its key holds
- * the moment it was asked for and would never match again.
+ * the moment it was asked for and would never match again. So are the server's settings,
+ * which carry its Tautulli API key.
  */
 export function isRemembered([root, second, third]: readonly unknown[]): boolean {
   switch (root) {
     case 'media-servers':
     case 'dashboard':
-    case 'settings':
     case 'stats':
       return true;
     case 'sessions':

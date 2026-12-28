@@ -32,6 +32,10 @@ test('leaves out searches, detail screens and history', () => {
   assert.ok(!isRemembered(queryKeys.violations.byUser({ userId: 'u' })));
 });
 
+test('leaves out the settings, which hold an API key', () => {
+  assert.ok(!isRemembered(queryKeys.settings()));
+});
+
 test('streams last minutes, today lasts the day, the rest a day', () => {
   const streams = queryKeys.sessions.active(ALL);
   const today = queryKeys.dashboard.stats(ALL);
@@ -46,7 +50,10 @@ test('a list comes back with its first page only', () => {
   const pages = { pages: ['a', 'b', 'c'], pageParams: [1, 2, 3] };
   const { queries } = firstPages({
     mutations: [],
-    queries: [saved(queryKeys.users.list(ALL), 0, pages), saved(queryKeys.settings(), 0, { x: 1 })],
+    queries: [
+      saved(queryKeys.users.list(ALL), 0, pages),
+      saved(queryKeys.mediaServers('b'), 0, { x: 1 }),
+    ],
   });
   assert.deepEqual(queries[0].state.data, { pages: ['a'], pageParams: [1] });
   assert.deepEqual(queries[1].state.data, { x: 1 });
