@@ -86,6 +86,7 @@ export function UserAvatar({ thumbUrl, serverId, name, size = 40 }: UserAvatarPr
       className="bg-primary items-center justify-center"
     >
       <Text
+        allowFontScaling={false}
         style={{ fontSize, lineHeight: fontSize * 1.2 }}
         className="text-primary-foreground font-semibold"
       >

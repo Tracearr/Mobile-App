@@ -14,8 +14,8 @@ export interface SectionHeaderProps {
 
 export function SectionHeader({ title, icon: Icon, right, className }: SectionHeaderProps) {
   return (
-    <View className={cn('mb-3 flex-row items-center justify-between gap-2', className)}>
-      <View className="flex-1 flex-row items-center gap-2">
+    <View className={cn('mb-3 flex-row flex-wrap items-center justify-between gap-2', className)}>
+      <View className="flex-shrink flex-row items-center gap-2">
         {Icon ? <Icon size={18} color={ACCENT_COLOR} /> : null}
         <Text
           accessibilityRole="header"

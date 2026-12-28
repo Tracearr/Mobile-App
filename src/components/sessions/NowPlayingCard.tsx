@@ -41,7 +41,7 @@ import { ACCENT_COLOR, colors, spacing } from '@/lib/theme';
 import { formatDuration } from '@/lib/dateFormat';
 import { getMediaDisplay } from '@/lib/mediaDisplay';
 import { countryName } from '@/lib/regionNames';
-import { getBufferedPercent } from '@/lib/utils';
+import { cn, getBufferedPercent } from '@/lib/utils';
 import type { ActiveSession } from '@tracearr/shared';
 import { QualityBadge } from './QualityBadge';
 import { TerminateSessionDialog } from './TerminateSessionDialog';
@@ -131,7 +131,7 @@ export function NowPlayingCard({
 }: NowPlayingCardProps) {
   const { t } = useTranslation(['common', 'pages', 'settings']);
   const getImageUrl = useImageUrl();
-  const { isTablet, select } = useResponsive();
+  const { isTablet, isLargeText, select } = useResponsive();
   const { title, subtitle: mediaSubtitle } = getMediaDisplay(session);
   const subtitle =
     session.mediaType === 'trailer'
@@ -188,7 +188,7 @@ export function NowPlayingCard({
         {/* Main content row */}
         <View className="flex-row p-2.5" style={{ gap: isTablet ? spacing.md : spacing.sm }}>
           {/* Poster */}
-          <View className="relative">
+          <View className="relative self-start">
             {posterUrl ? (
               <Image
                 source={{ uri: posterUrl }}
@@ -275,7 +275,7 @@ export function NowPlayingCard({
 
             {/* Footer - server name (multi-server) and/or location */}
             {(isMultiServer || location) && (
-              <View className="flex-row items-center gap-1">
+              <View className={cn('flex-row items-center gap-1', isLargeText && 'flex-wrap')}>
                 {isMultiServer && location && <ServerTag name={session.server.name} />}
                 {isMultiServer && !location && (
                   // Alone in the row the tag keeps the cut it was drawn with mid-fold on an
@@ -284,7 +284,7 @@ export function NowPlayingCard({
                     {session.server.name}
                   </Text>
                 )}
-                {isMultiServer && location && (
+                {isMultiServer && location && !isLargeText && (
                   <Text className="text-muted-foreground text-[10px]">·</Text>
                 )}
                 {location && (

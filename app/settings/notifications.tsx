@@ -45,6 +45,7 @@ import { ErrorState } from '@/components/ui/error-state';
 import { SectionHeader } from '@/components/ui/section-header';
 import { SegmentedControl, type SegmentedOption } from '@/components/ui/segmented-control';
 import { cn } from '@/lib/utils';
+import { useResponsive } from '@/hooks/useResponsive';
 import { haptics } from '@/lib/haptics';
 import { queryKeys } from '@/lib/queryKeys';
 import { api, type PushEventPreference } from '@/lib/api';
@@ -118,10 +119,11 @@ function Notice({
   warn?: boolean;
   action?: { label: string; onPress: () => void };
 }) {
+  const { isLargeText } = useResponsive();
   return (
     <>
       <Divider />
-      <View className="flex-row items-center px-4 py-3">
+      <View className="flex-row flex-wrap items-center gap-y-2 px-4 py-3">
         <Icon
           size={18}
           color={warn ? colors.warning : colors.text.secondary.dark}
@@ -129,7 +131,12 @@ function Notice({
         />
         <Text className="text-muted-foreground flex-1 text-xs">{text}</Text>
         {action ? (
-          <Button variant="outline" size="sm" className="ml-3" onPress={action.onPress}>
+          <Button
+            variant="outline"
+            size="sm"
+            className={isLargeText ? 'w-full' : 'ml-3'}
+            onPress={action.onPress}
+          >
             {action.label}
           </Button>
         ) : null}

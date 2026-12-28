@@ -155,10 +155,10 @@ function InfoRow({
     <View
       accessible
       accessibilityLabel={[label, value, subValue].filter(Boolean).join(', ')}
-      className="flex-row items-center justify-between"
+      className="flex-row flex-wrap items-center justify-between gap-x-2"
     >
       <Text className="text-muted-foreground text-[13px]">{label}</Text>
-      <View className="flex-1 flex-row items-center justify-end gap-1">
+      <View className="flex-shrink flex-row flex-wrap items-center gap-x-1">
         <Text
           className={`text-foreground text-[13px] font-medium ${mono ? 'font-mono text-[11px]' : ''}`}
           numberOfLines={1}
@@ -294,8 +294,8 @@ export function SessionDetail({
             paddingBottom: spacing.xl,
           }}
         >
-          <View className="flex-row items-center justify-between gap-2">
-            <View className="flex-1 flex-row items-center gap-2">
+          <View className="flex-row flex-wrap items-center justify-between gap-2">
+            <View className="flex-shrink flex-row items-center gap-2">
               <StateIcon size={16} color={stateConfig.color} />
               <Text
                 accessibilityRole="header"
@@ -417,9 +417,9 @@ export function SessionDetail({
           </Pressable>
 
           <Section icon={Server} title={t('common:labels.server')}>
-            <View className="flex-row items-center justify-between">
+            <View className="flex-row flex-wrap items-center justify-between gap-x-2">
               <Text className="text-muted-foreground text-[13px]">{t('common:labels.server')}</Text>
-              <View className="flex-row items-center gap-1">
+              <View className="flex-shrink flex-row items-center gap-1">
                 {serverLogoAsset !== undefined && (
                   <Image
                     source={serverLogoAsset}
@@ -433,7 +433,7 @@ export function SessionDetail({
                   {serverProfile(session.server.type)?.displayName ?? session.server.type}
                 </Text>
                 <Text className="text-muted-foreground text-[13px]">·</Text>
-                <Text className="text-foreground text-[13px] font-medium">
+                <Text className="text-foreground flex-shrink text-[13px] font-medium">
                   {session.server.name}
                 </Text>
               </View>

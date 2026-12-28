@@ -11,6 +11,7 @@ import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { ServerEdge } from '@/components/server/ServerEdge';
 import { ServerTag } from '@/components/server/ServerTag';
+import { useResponsive } from '@/hooks/useResponsive';
 import type { ServerLiveStatsResult } from '@/hooks/useServerLiveStats';
 import { formatBitsPerSecond, sparklinePath } from '@/lib/liveStatsWindow';
 import { ACCENT_COLOR, colors } from '@/lib/theme';
@@ -79,8 +80,9 @@ function Metric({
   sub?: string[];
   children?: ReactNode;
 }) {
+  const { isLargeText } = useResponsive();
   return (
-    <View style={{ flex: 1, minWidth: 0 }}>
+    <View style={{ flexGrow: 1, flexBasis: isLargeText ? '40%' : 0, minWidth: 0 }}>
       <Text className="text-muted-foreground text-[11px]" numberOfLines={1}>
         {label}
       </Text>
@@ -175,7 +177,7 @@ export function ServerLoadCard({
       .join(', ');
 
     body = (
-      <View className="flex-row gap-3">
+      <View className="flex-row flex-wrap gap-3">
         <Metric label={t('mobile:resources.cpu')} value={cpuText} sub={cpuSub}>
           <Sparkline stats={stats} color={serverColor ?? ACCENT_COLOR} />
         </Metric>

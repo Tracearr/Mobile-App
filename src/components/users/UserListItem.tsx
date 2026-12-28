@@ -5,6 +5,7 @@ import { useTranslation } from '@tracearr/translations/mobile';
 import { Text } from '@/components/ui/text';
 import { Card } from '@/components/ui/card';
 import { UserAvatar } from '@/components/ui/user-avatar';
+import { useResponsive } from '@/hooks/useResponsive';
 import { colors } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { safeFormatDistanceToNow, safeParseDate } from '@/lib/dateFormat';
@@ -38,6 +39,7 @@ export function UserListItem({
         relative: safeFormatDistanceToNow(lastActivityAt),
       })
     : t('pages:users.mergeNeverActive');
+  const { isLargeText } = useResponsive();
   const joined =
     isTablet && joinedAt
       ? t('mobile:users.joinedRelative', {
@@ -77,7 +79,7 @@ export function UserListItem({
               </View>
             )}
           </View>
-          <Text className="text-muted-foreground text-xs" numberOfLines={1}>
+          <Text className="text-muted-foreground text-xs" numberOfLines={isLargeText ? 2 : 1}>
             {joined ? `${activity} · ${joined}` : activity}
           </Text>
           {showServers && (

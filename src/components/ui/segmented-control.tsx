@@ -2,6 +2,7 @@ import * as React from 'react';
 import { View, Pressable } from 'react-native';
 import { cn } from '@/lib/utils';
 import { useFocusRing } from '@/hooks/useFocusRing';
+import { useResponsive } from '@/hooks/useResponsive';
 import { FocusRing } from './focus-ring';
 import { Text } from './text';
 
@@ -38,6 +39,7 @@ interface SegmentProps<T extends string> {
 
 function Segment<T extends string>({ option, isSelected, fullWidth, onPress }: SegmentProps<T>) {
   const { focused, onFocus, onBlur } = useFocusRing();
+  const { isLargeText } = useResponsive();
   return (
     <Pressable
       onPress={onPress}
@@ -48,13 +50,17 @@ function Segment<T extends string>({ option, isSelected, fullWidth, onPress }: S
       accessibilityState={{ selected: isSelected, checked: isSelected }}
       hitSlop={SEGMENT_HIT_SLOP}
       className={cn(
-        'min-h-9 items-center justify-center rounded-md px-3',
+        'min-h-9 items-center justify-center rounded-md',
+        isLargeText && fullWidth ? 'px-1.5' : 'px-3',
         fullWidth && 'flex-1',
         isSelected && 'bg-primary/15'
       )}
     >
       <Text
         numberOfLines={1}
+        maxFontSizeMultiplier={1.4}
+        adjustsFontSizeToFit
+        minimumFontScale={isLargeText ? 0.7 : 0.85}
         className={cn(
           'text-[13px] font-semibold',
           isSelected ? 'text-primary' : 'text-muted-foreground'

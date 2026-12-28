@@ -371,8 +371,8 @@ export default function AlertsScreen() {
           className="mb-3 gap-2"
           style={{ width: '100%', maxWidth: layout.secondaryMaxWidth, alignSelf: 'flex-start' }}
         >
-          <View className="min-h-9 flex-row items-center justify-between gap-2">
-            <View className="flex-shrink flex-row items-center gap-2">
+          <View className="min-h-9 flex-row flex-wrap items-center justify-between gap-2">
+            <View className="flex-shrink flex-row flex-wrap items-center gap-2">
               {total !== null && (
                 <Text className="text-muted-foreground text-sm">
                   {t('common:count.alert', { count: total })}

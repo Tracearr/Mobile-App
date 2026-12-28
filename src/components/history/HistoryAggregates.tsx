@@ -10,6 +10,7 @@ import { Text } from '@/components/ui/text';
 import { Card } from '@/components/ui/card';
 import { ErrorState } from '@/components/ui/error-state';
 import { cn } from '@/lib/utils';
+import { useResponsive } from '@/hooks/useResponsive';
 import { ACCENT_COLOR } from '@/lib/theme';
 import { formatWatchTime } from '@/lib/dateFormat';
 import type { HistoryAggregates as AggregatesType } from '@tracearr/shared';
@@ -30,11 +31,12 @@ interface StatItemProps {
 }
 
 function StatItem({ icon: Icon, label, value, isLoading }: StatItemProps) {
+  const { isLargeText } = useResponsive();
   return (
     <View
       accessible
       accessibilityLabel={isLoading ? label : `${label}: ${value}`}
-      className="flex-1 items-center px-1"
+      className={cn('items-center px-1', isLargeText ? 'w-1/2 py-1' : 'flex-1')}
     >
       <View className="flex-row items-center gap-1">
         <Icon size={12} color={ACCENT_COLOR} />
@@ -61,6 +63,8 @@ function StatItem({ icon: Icon, label, value, isLoading }: StatItemProps) {
 }
 
 function Divider() {
+  const { isLargeText } = useResponsive();
+  if (isLargeText) return null;
   return <View className="bg-border h-[80%] w-px self-center" />;
 }
 
@@ -84,7 +88,7 @@ export function HistoryAggregates({
   return (
     <Card
       padding="none"
-      className={cn('mb-4 flex-row px-1 py-2', isFetching && !isLoading && 'opacity-60')}
+      className={cn('mb-4 flex-row flex-wrap px-1 py-2', isFetching && !isLoading && 'opacity-60')}
     >
       <StatItem
         icon={Play}

@@ -9,6 +9,7 @@ import { useTranslation } from '@tracearr/translations/mobile';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { LG_HIT_SLOP } from '@/components/ui/button';
+import { useResponsive } from '@/hooks/useResponsive';
 import { cn, serverProfile } from '@/lib/utils';
 import { formatDuration } from '@/lib/dateFormat';
 import { colors, withAlpha, ACCENT_COLOR } from '@/lib/theme';
@@ -118,6 +119,7 @@ function ComparisonRow({
     !!streamValue && sourceValue !== streamValue && sourceValue !== EMPTY && streamValue !== EMPTY;
 
   const { t } = useTranslation(['mobile']);
+  const { isLargeText } = useResponsive();
 
   return (
     <View
@@ -131,37 +133,44 @@ function ComparisonRow({
               `${t('mobile:streamDetails.stream', { defaultValue: 'Stream' })} ${streamValue}`,
             ].join(', ')
       }
-      className="flex-row items-center py-0.5"
+      className={cn('py-0.5', !isLargeText && 'flex-row items-center')}
     >
-      <Text className="text-muted-foreground w-20 text-[13px]">{label}</Text>
-      <View className="flex-1">
-        <Text
-          className={cn('text-[13px] font-medium', highlight ? 'text-warning' : 'text-foreground')}
-          numberOfLines={1}
-        >
-          {sourceValue}
-        </Text>
-      </View>
-      <View className="w-6 items-center">
-        {showArrow && streamValue !== undefined ? (
-          <ArrowRight
-            size={12}
-            color={isDifferent ? colors.warning : withAlpha(colors.text.muted.dark, '80')}
-          />
-        ) : null}
-      </View>
-      <View className="flex-1">
-        {streamValue !== undefined && (
+      <Text className={cn('text-muted-foreground text-[13px]', !isLargeText && 'w-20')}>
+        {label}
+      </Text>
+      <View className={cn('flex-row items-center', !isLargeText && 'flex-1')}>
+        <View className="flex-1">
           <Text
             className={cn(
-              'text-[13px]',
-              isDifferent ? 'text-warning font-medium' : 'text-foreground'
+              'text-[13px] font-medium',
+              highlight ? 'text-warning' : 'text-foreground'
             )}
-            numberOfLines={1}
+            numberOfLines={isLargeText ? 2 : 1}
           >
-            {streamValue}
+            {sourceValue}
           </Text>
-        )}
+        </View>
+        <View className="w-6 items-center">
+          {showArrow && streamValue !== undefined ? (
+            <ArrowRight
+              size={12}
+              color={isDifferent ? colors.warning : withAlpha(colors.text.muted.dark, '80')}
+            />
+          ) : null}
+        </View>
+        <View className="flex-1">
+          {streamValue !== undefined && (
+            <Text
+              className={cn(
+                'text-[13px]',
+                isDifferent ? 'text-warning font-medium' : 'text-foreground'
+              )}
+              numberOfLines={isLargeText ? 2 : 1}
+            >
+              {streamValue}
+            </Text>
+          )}
+        </View>
       </View>
     </View>
   );
@@ -191,9 +200,10 @@ function SectionHeader({
 // Column labels
 function SectionColumnLabels() {
   const { t } = useTranslation(['mobile']);
+  const { isLargeText } = useResponsive();
   return (
     <View className="border-border mb-1 flex-row items-center border-b pb-1">
-      <View className="w-20" />
+      {!isLargeText && <View className="w-20" />}
       <View className="flex-1">
         <Text className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
           {t('mobile:streamDetails.source', { defaultValue: 'Source' })}
@@ -299,7 +309,9 @@ export function StreamDetailsPanel({
           ) : null}
           {bitrate ? (
             <View className="flex-row items-center py-0.5">
-              <Text className="text-muted-foreground w-20 text-[13px]">{bitrateLabel}</Text>
+              <Text className="text-muted-foreground min-w-20 pr-2 text-[13px]">
+                {bitrateLabel}
+              </Text>
               <Text className="text-foreground text-[13px] font-medium">
                 {formatBitrate(bitrate)}
               </Text>

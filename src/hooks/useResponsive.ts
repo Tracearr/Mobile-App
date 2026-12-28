@@ -10,8 +10,11 @@ export function cardColumns(width: number) {
   return Math.min(3, Math.max(1, Math.floor(width / MIN_CARD_WIDTH)));
 }
 
+// Past this text size, columns that sit side by side no longer hold their words.
+const LARGE_TEXT = 1.3;
+
 export function useResponsive() {
-  const { width, height } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
 
   return useMemo(() => {
     const isMedium = width >= breakpoints.medium;
@@ -22,6 +25,7 @@ export function useResponsive() {
       isTablet: isMedium,
       isSplit: isSplitWidth(width, Platform.OS),
       isCompactHeight: height < heightBreakpoints.medium,
+      isLargeText: fontScale > LARGE_TEXT,
       horizontalPadding: isExpanded ? spacing.xl : isMedium ? spacing.lg : spacing.md,
       select: <T>(options: { compact: T; medium?: T; expanded?: T; extraLarge?: T }): T => {
         if (isExtraLarge && options.extraLarge !== undefined) return options.extraLarge;
@@ -30,5 +34,5 @@ export function useResponsive() {
         return options.compact;
       },
     };
-  }, [width, height]);
+  }, [width, height, fontScale]);
 }

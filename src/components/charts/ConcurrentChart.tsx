@@ -141,7 +141,7 @@ export function ConcurrentChart({
       summary={summary}
     >
       {/* Legend */}
-      <View className="mb-1 flex-row justify-end gap-4 px-1">
+      <View className="mb-1 flex-row flex-wrap justify-end gap-x-4 px-1">
         <View className="flex-row items-center gap-1">
           <View
             className="h-2 w-2 rounded-full"

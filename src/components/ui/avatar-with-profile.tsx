@@ -59,6 +59,7 @@ export function AvatarWithProfile({
           <Image source={{ uri: imageUrl }} style={{ width: size, height: size }} />
         ) : letterSize !== null ? (
           <Text
+            allowFontScaling={false}
             className="text-primary-foreground font-semibold"
             style={{ fontSize: letterSize, lineHeight: size }}
           >

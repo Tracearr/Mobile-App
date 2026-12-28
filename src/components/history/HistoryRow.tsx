@@ -11,6 +11,7 @@ import { Text } from '@/components/ui/text';
 import { QualityBadge } from '@/components/sessions/QualityBadge';
 import { useImageUrl } from '@/hooks/useImageUrl';
 import { useProfileLabels } from '@/hooks/useProfileLabels';
+import { useResponsive } from '@/hooks/useResponsive';
 import { borderRadius, colors } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { formatDuration, formatListTimestamp } from '@/lib/dateFormat';
@@ -70,6 +71,7 @@ export function HistoryRow({ session, onPress, selected = false }: HistoryRowPro
   const { t } = useTranslation(['common']);
   const { profileLabel } = useProfileLabels();
   const getImageUrl = useImageUrl();
+  const { isLargeText } = useResponsive();
   const displayName =
     session.user?.identityName ?? session.user?.username ?? t('common:labels.unknown');
   const title = getMediaDisplay(session);
@@ -136,8 +138,8 @@ export function HistoryRow({ session, onPress, selected = false }: HistoryRowPro
       )}
 
       <View className="flex-1 justify-between">
-        <View className="flex-row items-start gap-2">
-          <View className="flex-1 gap-0.5">
+        <View className={isLargeText ? 'gap-0.5' : 'flex-row items-start gap-2'}>
+          <View className={cn('gap-0.5', !isLargeText && 'flex-1')}>
             <View className="flex-row items-center gap-1.5">
               <MediaTypeIcon type={session.mediaType || 'movie'} />
               <Text numberOfLines={1} className="flex-1 text-sm font-semibold">
@@ -158,7 +160,11 @@ export function HistoryRow({ session, onPress, selected = false }: HistoryRowPro
             </Text>
           </View>
 
-          <View className="items-end gap-0.5">
+          <View
+            className={
+              isLargeText ? 'ml-5 flex-row flex-wrap items-baseline gap-x-2' : 'items-end gap-0.5'
+            }
+          >
             <Text className="text-[13px] font-semibold">{duration}</Text>
             <Text className="text-muted-foreground text-[11px]">{dateTimeStr}</Text>
           </View>

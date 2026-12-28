@@ -14,12 +14,13 @@ export function SearchField({ value, onChange, onClear, placeholder }: SearchFie
   const { t } = useTranslation(['common']);
 
   return (
-    <View className="border-border bg-card h-11 flex-1 flex-row items-center rounded-lg border px-2.5">
+    <View className="border-border bg-card min-h-11 flex-1 flex-row items-center rounded-lg border px-2.5">
       <View className="mr-2">
         <Search size={16} color={colors.text.muted.dark} />
       </View>
       <TextInput
         className="text-foreground flex-1 self-stretch py-0 text-sm"
+        maxFontSizeMultiplier={1.6}
         placeholder={placeholder}
         placeholderTextColor={colors.text.muted.dark}
         accessibilityLabel={t('common:actions.search')}

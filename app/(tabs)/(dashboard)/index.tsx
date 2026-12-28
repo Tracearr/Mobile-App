@@ -54,7 +54,7 @@ const formatCount = (count: number | undefined) =>
 
 function TileRow({ compact, children }: { compact: boolean; children: ReactNode }) {
   return compact ? (
-    <Card padding="compact" className="flex-row gap-3">
+    <Card padding="compact" className="flex-row flex-wrap gap-3">
       {children}
     </Card>
   ) : (
@@ -83,6 +83,7 @@ function StatTile({
   compact: boolean;
   onPress: () => void;
 }) {
+  const { isLargeText } = useResponsive();
   const a11yLabel = [label, value, subValue].filter(Boolean).join(', ');
   if (compact) {
     return (
@@ -91,7 +92,12 @@ function StatTile({
         accessibilityLabel={a11yLabel}
         onPress={onPress}
         hitSlop={{ top: 8, bottom: 8 }}
-        style={({ pressed }) => ({ flex: 1, minWidth: 0, opacity: pressed ? 0.7 : 1 })}
+        style={({ pressed }) => ({
+          flexGrow: 1,
+          flexBasis: isLargeText ? '40%' : 0,
+          minWidth: 0,
+          opacity: pressed ? 0.7 : 1,
+        })}
       >
         <View className="flex-row items-center gap-1">
           <Icon size={13} color={ACCENT_COLOR} />
@@ -135,7 +141,7 @@ function StatTile({
               {value}
             </Text>
             <Text className="text-muted-foreground text-xs" numberOfLines={1}>
-              {subValue ? `${label} (${subValue})` : label}
+              {subValue && !isLargeText ? `${label} (${subValue})` : label}
             </Text>
           </View>
         </Card>
