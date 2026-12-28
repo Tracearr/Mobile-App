@@ -9,6 +9,8 @@ import {
 } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { isSessionExpired } from '@/lib/apiError';
+import { useAuthStateStore } from '@/lib/authStateStore';
+import { forgetQueries, restoreQueries, saveQueries } from '@/lib/queryStorage';
 import * as Network from 'expo-network';
 import React, { useEffect, useRef } from 'react';
 import type { AppStateStatus } from 'react-native';
@@ -72,6 +74,22 @@ const queryClient = new QueryClient({
   },
 });
 
+type AuthState = ReturnType<typeof useAuthStateStore.getState>;
+
+// Runs inside the store's update, so the last data is in place before any screen asks for it.
+function followPairing(state: AuthState, previous?: AuthState) {
+  const id = state.server?.id ?? null;
+  const previousId = previous?.server?.id ?? null;
+  if (previousId && id !== previousId) {
+    queryClient.clear();
+    forgetQueries();
+  }
+  if (state.tokenStatus === 'revoked') forgetQueries();
+  else if (id && id !== previousId) restoreQueries(queryClient, id);
+}
+followPairing(useAuthStateStore.getState());
+useAuthStateStore.subscribe(followPairing);
+
 interface QueryProviderProps {
   children: React.ReactNode;
 }
@@ -90,6 +108,8 @@ export function QueryProvider({ children }: QueryProviderProps) {
       previousAppState.current = status;
 
       if (wasActive && !isActive) {
+        const { server, tokenStatus } = useAuthStateStore.getState();
+        if (server && tokenStatus !== 'revoked') saveQueries(queryClient, server.id);
         // iOS can suspend the app mid-request without ever settling the fetch
         // promise. Cancel in-flight queries now so they return to idle instead
         // of hanging in 'fetching' forever - cancel() resolves the query's own
