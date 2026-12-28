@@ -26,6 +26,10 @@ import {
 // the foreground is feeding the all-servers entry.
 const FEED_INTERVAL_MS = 30_000;
 
+// Sessions older than this were read back from the last run (queryStorage.ts). A push or the
+// widget's own fetch may have drawn newer ones since.
+const LAUNCHED_AT = Date.now();
+
 export function useNowPlayingWidget() {
   const queryClient = useQueryClient();
   const { i18n } = useTranslation();
@@ -64,7 +68,7 @@ export function useNowPlayingWidget() {
     let published = '';
     const publish = () => {
       const { data, dataUpdatedAt } = sessions.getCurrentResult();
-      if (!data) return;
+      if (!data || dataUpdatedAt < LAUNCHED_AT) return;
       const unhealthy = health.getCurrentResult();
       const version = `${dataUpdatedAt}:${unhealthy.dataUpdatedAt}`;
       if (version === published) return;
