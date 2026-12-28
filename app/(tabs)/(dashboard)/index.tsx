@@ -175,6 +175,8 @@ export default function DashboardScreen() {
     staleTime: 1000 * 30,
     refetchInterval: 1000 * 60,
     subscribed: isFocused,
+    // Unsubscribed on another tab, it would otherwise be dropped after five minutes.
+    gcTime: Infinity,
   });
 
   const {
@@ -187,6 +189,7 @@ export default function DashboardScreen() {
     staleTime: 1000 * 5,
     refetchInterval: 1000 * 30,
     subscribed: isFocused,
+    gcTime: Infinity,
   });
 
   const sortedSessions = useMemo(() => {
