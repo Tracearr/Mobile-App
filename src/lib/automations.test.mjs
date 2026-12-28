@@ -44,6 +44,20 @@ test('a pause threshold names its duration and its measure', () => {
   );
 });
 
+test('a play time threshold names its duration and whether a pause resets it', () => {
+  const played = (minutes, pauseResets) => [
+    trigger('session.played_for', { params: { minutes, pauseResets } }),
+  ];
+  assert.equal(
+    triggerSummary(played(1, false), t),
+    'When a viewer has played for 1 minute without a break'
+  );
+  assert.equal(
+    triggerSummary(played(90, true), t),
+    'When a viewer has played for 90 minutes without a break or a pause of a minute or more'
+  );
+});
+
 test('account triggers', () => {
   assert.equal(
     triggerSummary([trigger('account.inactive_for', { params: { days: 90 } })], t),

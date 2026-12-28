@@ -18,6 +18,7 @@ const TRIGGER_KEYS: Record<TriggerType, string> = {
   'session.transcode_changed': 'sessionTranscodeChanged',
   'session.paused': 'sessionPaused',
   'session.held_for': 'sessionHeldFor',
+  'session.played_for': 'sessionPlayedFor',
   'session.watched': 'sessionWatched',
   'account.inactive_for': 'accountInactiveFor',
   'account.new_device': 'accountNewDevice',
@@ -38,14 +39,21 @@ const LEAF_ACTIONS = ['send', 'trust', 'kill_stream', 'message_client'];
 
 const isEnabled = (node: { enabled?: boolean }) => node.enabled !== false;
 
+const minutesText = (count: number, t: Translate) =>
+  t('pages:automations.describe.duration.minutes', { count });
+
 function describeTrigger(trigger: TriggerNode, t: Translate): string {
   if (trigger.type === 'session.held_for') {
-    const duration = t('pages:automations.describe.duration.minutes', {
-      count: trigger.params.minutes,
-    });
+    const duration = minutesText(trigger.params.minutes, t);
     return trigger.params.measure === 'total'
       ? t('pages:automations.describe.triggers.sessionHeldForTotal', { duration })
       : t('pages:automations.describe.triggers.sessionHeldFor', { duration });
+  }
+  if (trigger.type === 'session.played_for') {
+    const duration = minutesText(trigger.params.minutes, t);
+    return trigger.params.pauseResets
+      ? t('pages:automations.describe.triggers.sessionPlayedForReset', { duration })
+      : t('pages:automations.describe.triggers.sessionPlayedFor', { duration });
   }
   if (trigger.type === 'account.inactive_for') {
     const duration = t('pages:automations.describe.duration.days', { count: trigger.params.days });
