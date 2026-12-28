@@ -7,8 +7,11 @@
  * - Phone: Single column, compact cards
  * - Tablet (md+): 2-column grid, larger avatars
  */
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useRef } from 'react';
 import { View, RefreshControl, Pressable, ActivityIndicator, Alert, Platform } from 'react-native';
+import ReanimatedSwipeable, {
+  type SwipeableMethods,
+} from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
 import { useInfiniteQuery, useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
@@ -60,6 +63,8 @@ type StatusFilter = 'all' | 'pending' | 'acknowledged';
 
 // min-h-9 is 31.5 dp (see button.tsx on rem and the dpi sweep).
 const ACKNOWLEDGE_HIT_SLOP = { top: 10, bottom: 10 };
+// Letting go past this acknowledges at once: the card already has a button to tap.
+const SWIPE_TO_ACKNOWLEDGE = 96;
 
 export function ViolationCard({
   violation,
@@ -85,72 +90,107 @@ export function ViolationCard({
   const description = violationDescription(violation, unitSystem);
   const severity = t(`common:severity.${violation.severity}`);
   const RuleIcon = ruleIcon(violation.rule.type);
+  const acknowledgeLabel = t('common:actions.acknowledge');
+  const canAcknowledge = !violation.acknowledgedAt && !isAcknowledging;
+  const swipeable = useRef<SwipeableMethods>(null);
 
   return (
-    <Card padding="compact" className={cn('mb-3', selected && 'border-primary bg-primary/10')}>
-      <Pressable
-        onPress={onPress}
-        accessibilityRole="button"
-        accessibilityState={{ selected }}
-        accessibilityLabel={[displayName, ruleName, description, severity, timeAgo].join(', ')}
-        className="active:opacity-80"
-      >
-        <View className="flex-row items-center gap-2.5">
-          <UserAvatar
-            thumbUrl={violation.user.thumbUrl}
-            serverId={violation.user.serverId}
-            name={displayName}
-            size={isTablet ? 40 : 36}
-          />
-          <View className="flex-1">
-            <Text className="text-base font-semibold" numberOfLines={1}>
-              {displayName}
-            </Text>
-            <Text className="text-muted-foreground text-xs">{timeAgo}</Text>
-          </View>
-          <SeverityBadge severity={violation.severity} />
-          <ChevronRight size={16} color={colors.icon.default} />
-        </View>
-
-        <View className="mt-2.5 flex-row items-center gap-1.5">
-          <RuleIcon size={14} color={ACCENT_COLOR} />
-          <Text className="text-primary flex-1 text-sm font-medium" numberOfLines={1}>
-            {ruleName}
-          </Text>
-        </View>
-        <Text className="text-muted-foreground mt-0.5 text-sm" numberOfLines={2}>
-          {description}
-        </Text>
-      </Pressable>
-
-      {!violation.acknowledgedAt ? (
-        <Pressable
-          className="bg-primary/15 mt-2.5 min-h-9 flex-row items-center justify-center gap-2 rounded-lg active:opacity-70"
-          hitSlop={ACKNOWLEDGE_HIT_SLOP}
-          onPress={onAcknowledge}
-          disabled={isAcknowledging}
-          accessibilityRole="button"
-          accessibilityLabel={`${t('common:actions.acknowledge')}, ${displayName}, ${ruleName}`}
-          accessibilityState={{ disabled: isAcknowledging, busy: isAcknowledging }}
+    <ReanimatedSwipeable
+      ref={swipeable}
+      enabled={canAcknowledge}
+      rightThreshold={SWIPE_TO_ACKNOWLEDGE}
+      overshootFriction={4}
+      containerStyle={{ marginBottom: spacing.sm + spacing.xs }}
+      renderRightActions={() => (
+        <View
+          className="items-center justify-center gap-1"
+          style={{ width: SWIPE_TO_ACKNOWLEDGE }}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
         >
-          {isAcknowledging ? (
-            <ActivityIndicator size="small" color={ACCENT_COLOR} />
-          ) : (
-            <Check size={16} color={ACCENT_COLOR} />
-          )}
-          <Text className="text-primary text-sm font-semibold">
-            {t('common:actions.acknowledge')}
-          </Text>
-        </Pressable>
-      ) : (
-        <View className="mt-2 flex-row items-center gap-1.5">
-          <Check size={14} color={colors.success} />
-          <Text className="text-success text-xs font-medium">
-            {t('common:states.acknowledged')}
+          <Check size={22} color={ACCENT_COLOR} />
+          <Text
+            className="text-primary text-xs font-semibold"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            maxFontSizeMultiplier={1.2}
+          >
+            {acknowledgeLabel}
           </Text>
         </View>
       )}
-    </Card>
+      onSwipeableWillOpen={() => {
+        swipeable.current?.close();
+        onAcknowledge();
+      }}
+    >
+      <Card padding="compact" className={cn(selected && 'border-primary bg-primary/10')}>
+        <Pressable
+          onPress={onPress}
+          accessibilityRole="button"
+          accessibilityState={{ selected }}
+          accessibilityLabel={[displayName, ruleName, description, severity, timeAgo].join(', ')}
+          accessibilityActions={
+            canAcknowledge ? [{ name: 'acknowledge', label: acknowledgeLabel }] : undefined
+          }
+          onAccessibilityAction={onAcknowledge}
+          className="active:opacity-80"
+        >
+          <View className="flex-row items-center gap-2.5">
+            <UserAvatar
+              thumbUrl={violation.user.thumbUrl}
+              serverId={violation.user.serverId}
+              name={displayName}
+              size={isTablet ? 40 : 36}
+            />
+            <View className="flex-1">
+              <Text className="text-base font-semibold" numberOfLines={1}>
+                {displayName}
+              </Text>
+              <Text className="text-muted-foreground text-xs">{timeAgo}</Text>
+            </View>
+            <SeverityBadge severity={violation.severity} />
+            <ChevronRight size={16} color={colors.icon.default} />
+          </View>
+
+          <View className="mt-2.5 flex-row items-center gap-1.5">
+            <RuleIcon size={14} color={ACCENT_COLOR} />
+            <Text className="text-primary flex-1 text-sm font-medium" numberOfLines={1}>
+              {ruleName}
+            </Text>
+          </View>
+          <Text className="text-muted-foreground mt-0.5 text-sm" numberOfLines={2}>
+            {description}
+          </Text>
+        </Pressable>
+
+        {!violation.acknowledgedAt ? (
+          <Pressable
+            className="bg-primary/15 mt-2.5 min-h-9 flex-row items-center justify-center gap-2 rounded-lg active:opacity-70"
+            hitSlop={ACKNOWLEDGE_HIT_SLOP}
+            onPress={onAcknowledge}
+            disabled={isAcknowledging}
+            accessibilityRole="button"
+            accessibilityLabel={`${acknowledgeLabel}, ${displayName}, ${ruleName}`}
+            accessibilityState={{ disabled: isAcknowledging, busy: isAcknowledging }}
+          >
+            {isAcknowledging ? (
+              <ActivityIndicator size="small" color={ACCENT_COLOR} />
+            ) : (
+              <Check size={16} color={ACCENT_COLOR} />
+            )}
+            <Text className="text-primary text-sm font-semibold">{acknowledgeLabel}</Text>
+          </Pressable>
+        ) : (
+          <View className="mt-2 flex-row items-center gap-1.5">
+            <Check size={14} color={colors.success} />
+            <Text className="text-success text-xs font-medium">
+              {t('common:states.acknowledged')}
+            </Text>
+          </View>
+        )}
+      </Card>
+    </ReanimatedSwipeable>
   );
 }
 

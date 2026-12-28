@@ -401,6 +401,7 @@ export default function DashboardScreen() {
                         session={session}
                         isVisible={isFocused}
                         onPress={() => router.push(ROUTES.SESSION(session.id))}
+                        onViewUser={() => router.push(ROUTES.USER(session.serverUserId))}
                         isMultiServer={isMultiServer}
                         serverColor={serverColor(session.server.id)}
                       />

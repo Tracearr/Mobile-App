@@ -9,7 +9,15 @@
  * - Location footer
  */
 import { useState } from 'react';
-import { View, Pressable, StyleSheet } from 'react-native';
+import {
+  ActionSheetIOS,
+  Alert,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+  type GestureResponderEvent,
+} from 'react-native';
 import { Image } from 'expo-image';
 import {
   ChevronRight,
@@ -53,6 +61,7 @@ interface NowPlayingCardProps {
   /** False while another tab or screen covers the card, which stops its clock. */
   isVisible?: boolean;
   onPress?: (session: ActiveSession) => void;
+  onViewUser: () => void;
   isMultiServer?: boolean;
   serverColor?: string | null;
 }
@@ -181,6 +190,7 @@ export function NowPlayingCard({
   session,
   isVisible = true,
   onPress,
+  onViewUser,
   isMultiServer,
   serverColor,
 }: NowPlayingCardProps) {
@@ -218,6 +228,43 @@ export function NowPlayingCard({
   const DeviceIcon = getDeviceIcon(session);
   const location = getLocationString(session);
 
+  const viewUserLabel = t('common:actions.viewProfile');
+  const stopLabel = t('pages:terminateStream.title');
+  const canStop = session.canTerminate && !isOffline && !stopRefused;
+
+  const openMenu = (event: GestureResponderEvent) => {
+    haptics.selection();
+    const actions = [
+      { label: viewUserLabel, run: onViewUser },
+      ...(canStop ? [{ label: stopLabel, run: () => setTerminateOpen(true) }] : []),
+    ];
+    const cancel = t('common:actions.cancel');
+    if (Platform.OS === 'ios') {
+      ActionSheetIOS.showActionSheetWithOptions(
+        {
+          title: displayName,
+          message: title,
+          options: [...actions.map((action) => action.label), cancel],
+          cancelButtonIndex: actions.length,
+          destructiveButtonIndex: canStop ? actions.length - 1 : undefined,
+          anchor: Number(event.nativeEvent.target) || undefined,
+          userInterfaceStyle: 'dark',
+        },
+        (index) => actions[index]?.run()
+      );
+    } else {
+      Alert.alert(
+        displayName,
+        title,
+        [
+          { text: cancel, style: 'cancel' },
+          ...actions.map((action) => ({ text: action.label, onPress: action.run })),
+        ],
+        { cancelable: true }
+      );
+    }
+  };
+
   return (
     <Card padding="none" className="mb-2 overflow-hidden">
       {/* Background with poster blur - matches web's blur-xl */}
@@ -234,6 +281,9 @@ export function NowPlayingCard({
         accessibilityRole="button"
         style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
         onPress={() => onPress?.(session)}
+        onLongPress={openMenu}
+        accessibilityActions={[{ name: 'viewUser', label: viewUserLabel }]}
+        onAccessibilityAction={onViewUser}
       >
         {/* Main content row */}
         <View className="flex-row p-2.5" style={{ gap: isTablet ? spacing.md : spacing.sm }}>
@@ -364,9 +414,7 @@ export function NowPlayingCard({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={
-              stopRefused
-                ? t('settings:servers.cannotStopStreams')
-                : `${t('pages:terminateStream.title')}, ${displayName}`
+              stopRefused ? t('settings:servers.cannotStopStreams') : `${stopLabel}, ${displayName}`
             }
             accessibilityState={{ disabled: isOffline || stopRefused }}
             disabled={isOffline || stopRefused}
