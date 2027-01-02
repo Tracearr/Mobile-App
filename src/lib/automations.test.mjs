@@ -122,7 +122,7 @@ test('action types are listed once and include the ones inside an if', () => {
     },
   };
   assert.deepEqual(actionTypes(automation), ['send', 'kill_stream']);
-  assert.equal(actionLabel('kill_stream', t), 'Kill Stream');
+  assert.equal(actionLabel('kill_stream', t), pages.automations.actions.kill_stream.label);
   assert.equal(actionLabel('reboot', t), 'reboot');
 });
 

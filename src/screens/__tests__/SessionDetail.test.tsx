@@ -80,11 +80,11 @@ test('disables stop when the server key cannot stop streams', async () => {
 test('opens on the stop confirmation when asked, unless the stream cannot be stopped', async () => {
   mockServers = [];
   await renderDetail(true);
-  expect(await screen.findByText(/^Stop /)).toBeTruthy();
+  expect(await screen.findByText(/^Stop ".+" for /)).toBeTruthy();
 
   mockServers = [{ id: 's-1', canStopStreams: false }];
   await screen.unmount();
   await renderDetail(true);
   await screen.findByLabelText(/cannot stop streams/);
-  expect(screen.queryByText(/^Stop /)).toBeNull();
+  expect(screen.queryByText(/^Stop ".+" for /)).toBeNull();
 });

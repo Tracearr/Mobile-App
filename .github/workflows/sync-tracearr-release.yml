@@ -96,7 +96,14 @@ jobs:
         run: node scripts/release/pin-packages.mjs "$TAG"
 
       - name: Refresh lockfile
-        run: pnpm install --no-frozen-lockfile
+        # npm can answer that a version is published and still refuse to serve it for a minute
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            pnpm install --no-frozen-lockfile && exit 0
+            echo "Install failed (attempt $attempt), trying again"
+            sleep 20
+          done
+          exit 1
 
       - name: Verify pins took
         env:
